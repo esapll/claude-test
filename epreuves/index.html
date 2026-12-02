@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les Épreuves du Soir</title>
+<meta name="description" content="Missions du soir à faire avec son enfant : se défouler, puis s'apaiser avant le coucher.">
+<meta name="theme-color" content="#121829">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Épreuves">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/andika-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Andika";font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Andika";font-weight:400;font-display:swap;src:url(fonts/andika-400-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Andika";font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Andika";font-weight:700;font-display:swap;src:url(fonts/andika-700-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Cinzel";font-weight:400 900;font-display:swap;src:url(fonts/cinzel.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Cinzel";font-weight:400 900;font-display:swap;src:url(fonts/cinzel-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;overscroll-behavior-y:none}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<style>
+/* Layout : colonne centrée façon « tablette de cire » ; trois écrans (camp, épreuve, laurier) qui se remplacent. L'épreuve passe en deux colonnes (scène | guide de papa) sur grand écran. Thème unique nocturne, voulu pour l'heure du coucher. */
+:root{
+  --nuit:#121829;
+  --nuit-2:#1b2340;
+  --nuit-3:#26305a;
+  --nuit-4:#313c6e;
+  --marbre:#efe9df;
+  --gris:#a3abc6;
+  --or:#e0b04a;
+  --or-clair:#ebc066;
+  --or-sombre:#a77d22;
+  --encre:#1a1405;
+  --feu:#d0503f;
+  --lune:#8db4d8;
+  --jade:#8fcf9c;
+  --ligne:rgba(224,176,74,.28);
+  --ombre:rgba(0,0,0,.35);
+  --f-titre:"Cinzel","Trajan Pro",Georgia,serif;
+  --f-texte:"Andika","Nunito","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{
+  background:var(--nuit);
+  background-image:radial-gradient(ellipse at 50% -10%, #2a3466 0%, transparent 60%);
+  color:var(--marbre);font-family:var(--f-texte);font-size:17px;line-height:1.5;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nuit)}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:28px 48px;display:flex;flex-direction:column;gap:28px}
+#epreuve.wrap{max-width:1060px}
+h1,h2,h3{font-family:var(--f-titre);text-wrap:balance;margin:0;letter-spacing:.04em}
+h1{font-size:clamp(30px,7vw,46px);font-weight:900;color:var(--or);line-height:1.05}
+h2{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--or)}
+p{margin:0}
+.muted{color:var(--gris)}
+.meander{height:12px;width:100%;opacity:.8;
+  background:
+   linear-gradient(var(--or-sombre),var(--or-sombre)) 0 0/100% 2px no-repeat,
+   linear-gradient(var(--or-sombre),var(--or-sombre)) 0 100%/100% 2px no-repeat,
+   repeating-linear-gradient(90deg,var(--or-sombre) 0 2px,transparent 2px 10px,var(--or-sombre) 10px 12px,transparent 12px 16px) 0 2px/100% 8px no-repeat;}
+header.head{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.eyebrow{font-family:var(--f-titre);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--gris)}
+section.block{display:flex;flex-direction:column;gap:12px;min-width:0}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel{display:flex;flex-direction:column;gap:28px}
+
+/* Champ prénom */
+.field{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=search]{font:inherit;font-size:18px;background:var(--nuit-2);color:var(--marbre);
+  border:1px solid var(--ligne);border-radius:10px;padding:10px 14px;min-width:0;flex:1 1 220px}
+#nom{font-size:20px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input:focus-visible+span{outline:3px solid var(--or);outline-offset:2px}
+
+/* Choix d'époque */
+.epoques{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.epoque{position:relative;cursor:pointer}
+.epoque input{position:absolute;opacity:0;pointer-events:none}
+.epoque span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;height:100%;
+  border:1px solid var(--ligne);border-radius:12px;background:var(--nuit-2);text-align:center;
+  font-family:var(--f-titre);font-weight:700;font-size:14px;letter-spacing:.05em;transition:background .15s,border-color .15s}
+.epoque small{font-family:var(--f-texte);font-weight:400;font-size:13px;color:var(--gris);letter-spacing:0}
+.epoque svg{width:44px;height:44px}
+.epoque input:checked+span{background:var(--nuit-3);border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+
+/* Choix du mode */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:16px;background:var(--nuit-2);border:1px solid var(--ligne)}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:11px;background:transparent;padding:12px 14px}
+.mode b{font-family:var(--f-titre);font-size:15px;letter-spacing:.06em}
+.mode small{font-size:13px;color:var(--gris);line-height:1.3}
+.mode[aria-selected=true]{background:var(--or);color:var(--encre)}
+.mode[aria-selected=true] small{color:#4a3a12}
+.mode:hover{background:var(--nuit-3)}
+.mode[aria-selected=true]:hover{background:var(--or-clair)}
+
+/* Durée */
+.duree{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.duree output{font-family:var(--f-titre);font-weight:900;font-size:34px;color:var(--or);min-width:4.5ch;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1 1 240px;accent-color:var(--or);height:32px}
+.split{font-size:15px;color:var(--gris)}
+
+/* Aperçu de mission (tirage) */
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:600px){.plan{grid-template-columns:1fr}}
+.plan-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.plan-col h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.plan-col.feu h3{color:var(--feu)} .plan-col.calme h3{color:var(--lune)}
+.plan-col ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ligne{width:100%;display:grid;grid-template-columns:3.2ch 64px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--nuit-2);border:1px solid transparent;text-align:left;font-size:16px}
+.ligne:hover{background:var(--nuit-3);border-color:var(--ligne)}
+.ligne .voir{font-size:13px;color:var(--gris)}
+.rn{font-family:var(--f-titre);font-weight:700;color:var(--or);font-size:14px}
+.titre-l{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+
+/* Puces */
+.tag,.porte{font-size:12px;border-radius:99px;padding:0 8px;white-space:nowrap;line-height:1.6}
+.porte{color:var(--or);border:1px solid var(--ligne)}
+.tag.yoga{color:var(--jade);border:1px solid var(--jade)}
+.tag.reflexe{color:var(--lune);border:1px solid var(--lune)}
+.tag.feu{color:var(--feu);border:1px solid var(--feu)}
+.tag.calme{color:var(--lune);border:1px solid var(--lune)}
+.tag.ep{color:var(--gris);border:1px solid var(--nuit-4)}
+
+/* Boutons */
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:12px;border:1px solid var(--ligne);background:var(--nuit-2);color:var(--marbre);padding:12px 18px;font-size:17px}
+button:hover{background:var(--nuit-3)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-or{background:var(--or);color:var(--encre);border-color:var(--or);font-family:var(--f-titre);font-weight:900;letter-spacing:.06em;font-size:19px;padding:16px 26px}
+.btn-or:hover{background:var(--or-clair)}
+.btn-petit{padding:8px 12px;font-size:15px;border-radius:10px}
+.btn-icone{width:40px;height:40px;padding:0;display:inline-grid;place-items:center;border-radius:10px;font-size:18px;line-height:1}
+.btn-icone svg{width:18px;height:18px}
+.lien{background:none;border:0;padding:6px 2px;color:var(--gris);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.lien:hover{background:none;color:var(--marbre)}
+
+/* Barre de départ collante */
+.startbar{position:sticky;bottom:0;z-index:5;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding:14px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background:linear-gradient(to top, var(--nuit) 70%, rgba(18,24,41,0));display:flex;flex-direction:column;gap:6px}
+.startbar .btn-or{width:100%}
+.startbar small{text-align:center;color:var(--gris);font-size:14px}
+
+/* Mon programme */
+.resume{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.resume b{font-family:var(--f-titre);font-size:26px;color:var(--or);font-variant-numeric:tabular-nums}
+.prog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prog li{display:grid;grid-template-columns:3.2ch 72px minmax(0,1fr) auto;grid-template-areas:"rn vg ti ac" "rn vg du ac";gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--nuit-2);border-left:4px solid var(--nuit-4)}
+.prog li.feu{border-left-color:var(--feu)} .prog li.calme{border-left-color:var(--lune)}
+.prog .rn{grid-area:rn}
+.prog .vign{grid-area:vg;width:72px}
+.prog .ti{grid-area:ti;min-width:0;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.prog .ti button{background:none;border:0;padding:0;font-size:17px;text-align:left;color:var(--marbre);text-decoration:underline;text-decoration-color:var(--ligne);text-underline-offset:4px}
+.prog .du{grid-area:du;display:flex;align-items:center;gap:6px}
+.prog .du output{min-width:5.5ch;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.prog .du button{width:32px;height:32px;padding:0;border-radius:8px;font-size:18px;line-height:1}
+.prog .ac{grid-area:ac;display:flex;flex-direction:column;gap:4px}
+.prog .ac button{width:36px;height:30px;padding:0;border-radius:8px;font-size:15px;line-height:1}
+@media (max-width:520px){
+  .prog li{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"vg ti ac" "du du ac"}
+  .prog .rn{display:none}.prog .vign{width:56px}
+}
+.vide{border:1.5px dashed var(--ligne);border-radius:14px;padding:22px 18px;text-align:center;color:var(--gris);display:flex;flex-direction:column;gap:6px;align-items:center}
+.vide b{color:var(--marbre);font-family:var(--f-titre);letter-spacing:.05em}
+.astuce{font-size:15px;color:var(--marbre);border-left:3px solid var(--lune);padding-left:10px}
+.rangee{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rangee > span{font-size:15px;color:var(--gris)}
+
+/* Programmes enregistrés */
+.saves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.saves li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--nuit-2)}
+.saves li > div{flex:1 1 160px;min-width:0}
+.saves small{display:block;color:var(--gris);font-size:13px}
+
+/* Catalogue */
+.filtres{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--ligne);background:var(--nuit-2);font-size:15px}
+.chip input:checked+span{background:var(--nuit-3);border-color:var(--or);color:var(--or)}
+.filtre-l{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);font-family:var(--f-titre);min-width:6.5em}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+@media (max-width:520px){.cat{grid-template-columns:1fr 1fr;gap:10px}.carte-voir .resume-c{display:none}.carte-voir h3{font-size:14px;padding:0 10px}.carte-voir .meta{padding:0 10px}.ajout{font-size:14px}}
+.carte{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--nuit-2);border:1px solid var(--ligne);min-width:0}
+.carte.pris{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+.carte-voir{display:flex;flex-direction:column;gap:8px;padding:0 0 10px;border:0;border-radius:0;background:none;text-align:left;flex:1}
+.carte-voir:hover{background:var(--nuit-3)}
+.carte-voir svg{display:block;width:100%;height:auto}
+.carte-voir h3{font-size:15px;padding:0 12px;letter-spacing:.03em;line-height:1.3}
+.carte-voir .meta{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px}
+.carte-voir .resume-c{font-size:14px;color:var(--gris);padding:0 12px;line-height:1.4}
+.ajout{border:0;border-top:1px solid var(--ligne);border-radius:0;font-size:15px;padding:10px;display:flex;justify-content:center;gap:8px;align-items:center}
+.ajout[aria-pressed=true]{background:var(--or);color:var(--encre);font-weight:700}
+.ajout[aria-pressed=true]:hover{background:var(--or-clair)}
+.compte{font-size:14px;color:var(--gris)}
+
+/* Fiche d'exercice (commune au catalogue et à l'épreuve) */
+.guide{width:100%;text-align:left;display:flex;flex-direction:column;gap:16px}
+.guide h3{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--or)}
+.faits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fait{background:var(--nuit);border:1px solid var(--nuit-4);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fait small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);font-family:var(--f-titre)}
+.fait span{font-size:15px}
+.etapes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:et}
+.etapes li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;counter-increment:et;font-size:16px;line-height:1.45}
+.etapes li::before{content:counter(et);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--nuit-3);border:1px solid var(--or-sombre);color:var(--or);font-family:var(--f-titre);font-weight:700;font-size:14px}
+.encart{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.45}
+.encart svg{width:22px;height:22px;margin-top:1px}
+.encart b{display:block;font-family:var(--f-titre);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:2px}
+.encart.secu{background:rgba(208,80,63,.12);border:1px solid rgba(208,80,63,.55)}
+.encart.secu b{color:#f08a7a}
+.encart.pq{background:rgba(143,207,156,.09);border:1px solid rgba(143,207,156,.45)}
+.encart.pq b{color:var(--jade)}
+.bulle-enfant{position:relative;background:var(--marbre);color:var(--nuit);border-radius:18px;padding:14px 18px;font-size:clamp(19px,4.2vw,23px);line-height:1.4;text-align:left}
+.bulle-enfant small{display:block;font-family:var(--f-titre);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5b4a1e;margin-bottom:4px}
+.bulle-enfant::after{content:"";position:absolute;left:34px;top:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--marbre)}
+
+/* Écran épreuve */
+.progress{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.progress i{width:22px;height:26px;display:block;clip-path:path("M11 0 L22 4 L22 13 C22 20 16 24 11 26 C6 24 0 20 0 13 L0 4 Z");background:var(--nuit-3)}
+.progress i.feu.done{background:var(--feu)} .progress i.calme.done{background:var(--lune)}
+.progress i.now{background:var(--or)}
+.ep-head{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.phase{font-family:var(--f-titre);font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;padding:5px 14px;border-radius:99px}
+.phase.feu{color:var(--feu);border:1px solid var(--feu)} .phase.calme{color:var(--lune);border:1px solid var(--lune)}
+.ep-num{font-family:var(--f-titre);font-weight:900;font-size:20px;color:var(--gris)}
+.ep-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ep-tags .tag,.ep-tags .porte{font-size:13px;padding:3px 10px}
+.ep-head h1{font-size:clamp(28px,7vw,44px)}
+.ep-grid{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media (min-width:880px){.ep-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.scene{display:flex;flex-direction:column;align-items:center;gap:18px;min-width:0}
+.ep-illus{width:100%;border-radius:16px;overflow:hidden;border:1px solid var(--ligne);box-shadow:0 10px 30px var(--ombre)}
+.ep-illus svg{display:block;width:100%;height:auto}
+.dire{width:100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.vign{width:64px;border-radius:6px;overflow:hidden;flex:none}.vign svg{display:block;width:100%;height:auto}
+.chrono{position:relative;width:180px;height:180px;max-width:100%}
+.chrono svg{width:100%;height:100%;transform:rotate(-90deg)}
+.chrono .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chrono .val b{font-family:var(--f-titre);font-weight:900;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.chrono .val span{font-size:14px;color:var(--gris)}
+.chrono.fini .val b{color:var(--or)}
+.nav{display:flex;gap:10px;width:100%;flex-wrap:wrap}
+.nav button{flex:1 1 110px}
+.papa{border:1px solid var(--ligne);border-radius:16px;padding:18px;background:var(--nuit-2);min-width:0}
+@media (min-width:880px){.papa{position:sticky;top:calc(16px + env(safe-area-inset-top, 0px))}}
+.papa > h2{margin-bottom:2px}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+
+/* Types (tirage) */
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.type{position:relative;cursor:pointer}
+.type input{position:absolute;opacity:0;pointer-events:none}
+.type span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:1px solid var(--ligne);background:var(--nuit-2);font-size:16px}
+.type span::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid var(--gris)}
+.type input:checked+span{background:var(--nuit-3);border-color:var(--or)}
+.type input:checked+span::before{background:var(--or);border-color:var(--or)}
+.note{font-size:14px;color:var(--gris);max-width:62ch}
+
+/* Fiche en feuille modale */
+dialog.fiche{border:1px solid var(--ligne);border-radius:20px;padding:0;background:var(--nuit-2);color:var(--marbre);width:min(640px, calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog.fiche::backdrop{background:rgba(8,11,22,.72)}
+.fiche-in{display:flex;flex-direction:column;gap:16px;padding:0 18px 18px}
+.fiche-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;background:var(--nuit-2)}
+.fiche-top h2{font-size:20px;text-transform:none;letter-spacing:.04em}
+.fiche-illus{border-radius:14px;overflow:hidden;border:1px solid var(--ligne)}
+.fiche-illus svg{display:block;width:100%;height:auto}
+.fiche-pied{position:sticky;bottom:0;padding:12px 0 2px;background:linear-gradient(to top,var(--nuit-2) 75%,rgba(27,35,64,0));display:flex;gap:10px;flex-wrap:wrap}
+.fiche-pied button{flex:1 1 180px}
+@media (max-width:560px){dialog.fiche{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}.fiche-in{padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px))}}
+
+/* Récompense */
+.laurier{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.laurier canvas{width:260px;height:260px;max-width:100%}
+.ave{font-size:clamp(34px,9vw,58px)}
+.enfant{font-size:clamp(21px,4.6vw,26px);line-height:1.4;max-width:30ch}
+
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<!-- ============ ÉCRAN 1 : LE CAMP ============ -->
+<main class="wrap" id="camp">
+  <header class="head">
+    <span class="eyebrow">Avant le pyjama</span>
+    <h1>Les Épreuves du Soir</h1>
+    <p class="muted">Une mission à faire ensemble : d'abord la bataille pour se défouler, puis le repos du guerrier pour s'apaiser avant le lit.</p>
+    <div class="meander" aria-hidden="true"></div>
+  </header>
+
+  <section class="block">
+    <h2>Le héros</h2>
+    <div class="field">
+      <label for="nom" class="muted">Prénom</label>
+      <input type="text" id="nom" placeholder="ex. Léon" maxlength="20" autocomplete="off">
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>L'époque</h2>
+    <div class="epoques" id="epoques" role="radiogroup" aria-label="Époque"></div>
+  </section>
+
+  <section class="block">
+    <h2>La mission</h2>
+    <div class="modes" role="tablist" aria-label="Façon de composer la mission">
+      <button class="mode" role="tab" id="modeAuto" aria-controls="panAuto"><b>Tirage au sort</b><small>On choisit la durée, le camp tire les épreuves</small></button>
+      <button class="mode" role="tab" id="modePerso" aria-controls="panPerso"><b>Mon programme</b><small>On choisit chaque épreuve une à une</small></button>
+    </div>
+  </section>
+
+  <!-- ----- Panneau : tirage au sort ----- -->
+  <div class="panel" id="panAuto" role="tabpanel" aria-labelledby="modeAuto">
+    <section class="block">
+      <h2>Les épreuves</h2>
+      <div class="types" id="types"></div>
+      <p class="note">Le yoga en famille et les jeux d'apaisement s'inspirent de pratiques utilisées en psychomotricité. Ils ne remplacent pas l'avis d'un psychomotricien si tu observes des difficultés.</p>
+    </section>
+
+    <section class="block">
+      <h2>La durée</h2>
+      <div class="duree">
+        <output id="dureeVal" for="duree">10 min</output>
+        <input type="range" id="duree" min="3" max="20" step="1" value="10" aria-label="Durée en minutes">
+      </div>
+      <p class="split" id="split"></p>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>La mission de ce soir</h2><span class="compte">Touche une épreuve pour lire sa fiche</span></div>
+      <div class="plan" id="plan"></div>
+      <div class="actions">
+        <button id="reroll">Tirer d'autres épreuves</button>
+        <button id="copier">Modifier cette mission</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ----- Panneau : mon programme ----- -->
+  <div class="panel" id="panPerso" role="tabpanel" aria-labelledby="modePerso" hidden>
+    <section class="block">
+      <div class="block-head"><h2>Mon programme</h2><button class="lien" id="vider">Tout retirer</button></div>
+      <div class="resume" id="resume"></div>
+      <ol class="prog" id="prog"></ol>
+      <div class="vide" id="progVide">
+        <b>Aucune épreuve pour l'instant</b>
+        <span>Ajoute des épreuves depuis le catalogue ci-dessous, ou pars du tirage au sort avec « Modifier cette mission ».</span>
+      </div>
+      <p class="astuce" id="astuce" hidden></p>
+      <div class="rangee" id="toutes">
+        <span>Toutes les épreuves à</span>
+        <button class="btn-petit" data-toutes="30">30 s</button>
+        <button class="btn-petit" data-toutes="45">45 s</button>
+        <button class="btn-petit" data-toutes="60">1 min</button>
+        <button class="btn-petit" data-toutes="90">1 min 30</button>
+        <button class="btn-petit" data-toutes="120">2 min</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Mes programmes enregistrés</h2>
+      <form class="field" id="saveForm">
+        <input type="text" id="saveNom" placeholder="Nom du programme, ex. Soir d'école" maxlength="40" autocomplete="off" aria-label="Nom du programme">
+        <button type="submit" id="saveBtn">Enregistrer</button>
+      </form>
+      <p class="compte" id="saveMsg" role="status"></p>
+      <ul class="saves" id="saves"></ul>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>Le catalogue des épreuves</h2><span class="compte" id="catCompte"></span></div>
+      <div class="filtres">
+        <input type="search" id="q" placeholder="Chercher : dragon, équilibre, coussin…" autocomplete="off" aria-label="Chercher une épreuve">
+        <div class="rangee"><span class="filtre-l">Moment</span><div class="chips" id="fPh"></div></div>
+        <div class="rangee"><span class="filtre-l">Époque</span><div class="chips" id="fEp"></div></div>
+        <div class="rangee"><span class="filtre-l">Genre</span><div class="chips" id="fTy"></div></div>
+        <div class="rangee"><span class="filtre-l">Option</span><div class="chips"><label class="chip"><input type="checkbox" id="fSansPorte"><span>Sans porter l'enfant</span></label></div></div>
+      </div>
+      <div class="cat" id="cat"></div>
+      <div class="vide" id="catVide" hidden><b>Aucune épreuve ne correspond</b><span>Enlève un filtre ou change ta recherche.</span></div>
+    </section>
+  </div>
+
+  <div class="startbar">
+    <button class="btn-or" id="go">Commencer la mission</button>
+    <small id="goInfo"></small>
+  </div>
+</main>
+
+<!-- ============ ÉCRAN 2 : L'ÉPREUVE ============ -->
+<main class="wrap" id="epreuve" hidden>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="ep-head">
+    <div class="ep-tags" id="epTags"></div>
+    <span class="ep-num" id="epNum"></span>
+    <h1 id="epTitre"></h1>
+  </div>
+  <div class="ep-grid">
+    <div class="scene">
+      <div class="ep-illus" id="epIllus"></div>
+      <div class="dire">
+        <div class="bulle-enfant"><small id="pourQui">Pour le héros</small><span id="epEnfant"></span></div>
+        <button class="lien" id="lire" hidden>Lire la phrase à voix haute</button>
+      </div>
+      <div class="chrono" id="chrono" role="timer" aria-live="off">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--nuit-3)" stroke-width="7"/>
+          <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--or)" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="val"><b id="sec">60</b><span id="secLbl">secondes</span></div>
+      </div>
+      <div class="nav">
+        <button id="prev">Retour</button>
+        <button id="pause">Pause</button>
+        <button class="btn-or" id="next">Épreuve suivante</button>
+      </div>
+    </div>
+    <aside class="papa" aria-labelledby="papaTitre">
+      <div class="guide" id="epGuide"></div>
+    </aside>
+  </div>
+  <button id="quit" class="lien" style="align-self:center">Rentrer au camp</button>
+</main>
+
+<!-- ============ ÉCRAN 3 : LA COURONNE ============ -->
+<main class="wrap" id="couronne" hidden>
+  <div class="laurier">
+    <canvas id="laurierCv" width="520" height="520" aria-hidden="true"></canvas>
+    <h1 class="ave" id="ave">Ave !</h1>
+    <p class="enfant" id="recTxt">Mission accomplie. Tu reçois la couronne de laurier des héros.</p>
+    <p class="muted">Et maintenant, dernière épreuve : le pyjama, les dents, et au lit.</p>
+    <button class="btn-or" id="retour">Retour au camp</button>
+  </div>
+</main>
+
+<!-- ============ FICHE D'EXERCICE ============ -->
+<dialog class="fiche" id="fiche" aria-labelledby="ficheTitre">
+  <div class="fiche-in">
+    <div class="fiche-top">
+      <h2 id="ficheTitre"></h2>
+      <button class="btn-icone" id="ficheFermer" aria-label="Fermer la fiche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="ep-tags" id="ficheTags" style="justify-content:flex-start"></div>
+    <div class="fiche-illus" id="ficheIllus"></div>
+    <div class="bulle-enfant"><small>À dire au héros</small><span id="ficheEnfant"></span></div>
+    <div class="guide" id="ficheGuide"></div>
+    <div class="fiche-pied">
+      <button class="btn-or" id="ficheAjout">Ajouter à mon programme</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Pictogrammes ---------- */
+const ICON = {
+  rome:`<svg viewBox="0 0 48 48"><path d="M12 30c0-9 5-16 12-16s12 7 12 16v6h-5v-6h-3v9h-8v-9h-3v6h-5z" fill="var(--or)"/><path d="M14 13c3-6 17-6 20 0-6-2-14-2-20 0z" fill="var(--feu)"/><rect x="22" y="6" width="4" height="9" rx="1" fill="var(--feu)"/></svg>`,
+  grece:`<svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="5" rx="1" fill="var(--or)"/><rect x="12" y="35" width="24" height="5" rx="1" fill="var(--or)"/><rect x="8" y="40" width="32" height="3" fill="var(--or)"/><g fill="var(--marbre)"><rect x="15" y="13" width="3" height="22"/><rect x="22.5" y="13" width="3" height="22"/><rect x="30" y="13" width="3" height="22"/></g></svg>`,
+  chevalier:`<svg viewBox="0 0 48 48"><path d="M24 5l15 5v12c0 11-7 17-15 21C16 39 9 33 9 22V10z" fill="var(--lune)"/><path d="M24 5v38C16 39 9 33 9 22V10z" fill="var(--marbre)"/><path d="M22 12h4v8h7v4h-7v13h-4V24h-7v-4h7z" fill="var(--feu)"/></svg>`,
+  napoleon:`<svg viewBox="0 0 48 48"><path d="M4 30c6-12 14-16 20-16s14 4 20 16c-7-2-13-3-20-3S11 28 4 30z" fill="var(--marbre)"/><path d="M6 29c6-10 13-13 18-13s12 3 18 13c-6-1.5-12-2.5-18-2.5S12 27.5 6 29z" fill="#2d3550"/><circle cx="24" cy="21" r="3" fill="var(--feu)"/><circle cx="24" cy="21" r="1.4" fill="var(--marbre)"/></svg>`,
+  chine:`<svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="17" fill="var(--or)" opacity=".15"/><line x1="24" y1="4" x2="24" y2="10" stroke="var(--or)" stroke-width="2"/><ellipse cx="24" cy="25" rx="14" ry="13" fill="var(--feu)"/><path d="M17,13 Q12,25 17,37 M31,13 Q36,25 31,37 M24,12 V38" stroke="#e8735f" stroke-width="1.6" fill="none"/><rect x="16" y="9" width="16" height="5" rx="1.5" fill="var(--or)"/><rect x="16" y="36" width="16" height="5" rx="1.5" fill="var(--or)"/><line x1="24" y1="41" x2="24" y2="47" stroke="var(--or)" stroke-width="2.4"/></svg>`,
+  melange:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="var(--or)" stroke-width="3"/><path d="M24 9v30M9 24h30" stroke="var(--or)" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="var(--feu)"/></svg>`,
+  lune:`<svg viewBox="0 0 48 48"><path d="M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6z" fill="var(--lune)"/><circle cx="12" cy="10" r="1.6" fill="var(--marbre)"/><circle cx="40" cy="14" r="1.2" fill="var(--marbre)"/></svg>`
+};
+
+/* ---------- Illustrations : petits personnages costumés ---------- */
+const SKIN="#f1c7a0";
+const COST={
+  rome:{tun:"#b8382f",trim:"#e0b04a",sleeve:.45,armCol:null,leg:[SKIN,SKIN],foot:"#7a4a24",skirt:{len:15,col:"#b8382f",strips:"#e0b04a"},hair:"#5a3a22"},
+  grece:{tun:"#f3eee4",trim:"#3d6fb5",sleeve:.3,armCol:null,leg:[SKIN,SKIN],foot:"#7a4a24",skirt:{len:18,col:"#f3eee4",border:"#3d6fb5"},hair:"#5a3a22"},
+  chevalier:{tun:"#2f5fa8",trim:"#e0b04a",sleeve:1,armCol:"#a7afb9",leg:["#a7afb9","#a7afb9"],foot:"#3b3b44",skirt:{len:13,col:"#2f5fa8",border:"#e0b04a"},hair:"#5a3a22"},
+  chine:{tun:"#c23a2e",trim:"#e0b04a",sleeve:1,armCol:"#c23a2e",leg:["#3d3a5c","#3d3a5c"],foot:"#1c1c22",skirt:{len:14,col:"#c23a2e",border:"#e0b04a"},hair:"#1f1a1a"},
+  chineA:{tun:"#8c5a3c",trim:"#5c3a26",sleeve:1,armCol:"#8c5a3c",leg:["#6b4a35","#6b4a35"],foot:"#3b2a20",skirt:{len:15,col:"#7a4e34",strips:"#5c3a26"},hair:"#1f1a1a"},
+  napoleon:{tun:"#25418f",trim:"#f2efe8",sleeve:1,armCol:"#25418f",leg:["#f2efe8","#1c1c22"],foot:"#1c1c22",skirt:{len:9,col:"#25418f"},hair:"#5a3a22"}
+};
+const RAD=Math.PI/180;
+const V=(a,l)=>[l*Math.sin(a*RAD),l*Math.cos(a*RAD)];
+const add=(p,v)=>[p[0]+v[0],p[1]+v[1]];
+const angle=(p,q)=>Math.atan2(q[0]-p[0],q[1]-p[1])/RAD;
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const n1=v=>(+v).toFixed(1);
+const ln=(a,b,c,w,extra="")=>`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const circ=(p,r,c,extra="")=>`<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${n1(r)}" fill="${c}" ${extra}/>`;
+const poly=(pts,c,extra="")=>`<polygon points="${pts.map(p=>n1(p[0])+","+n1(p[1])).join(" ")}" fill="${c}" ${extra}/>`;
+function ik(S,T,l1,l2,bend){
+  let d=Math.hypot(T[0]-S[0],T[1]-S[1]);
+  d=Math.min(Math.max(d,Math.abs(l1-l2)+.5),l1+l2-.2);
+  const c=(l1*l1+d*d-l2*l2)/(2*l1*d);
+  const inner=Math.acos(Math.max(-1,Math.min(1,c)))/RAD;
+  const E=add(S,V(angle(S,T)+bend*inner,l1));
+  return [E,add(E,V(angle(E,T),l2))];
+}
+
+/* o : x,y (hanche) · torso (180 = debout) · face (1 droite, -1 gauche, 0 face) · hb/hf mains · fb/ff pieds · kid · th */
+function perso(o){
+  const kid=!!o.kid, s=kid?.62:1, C=COST[o.th==="chine"&&!kid?"chineA":o.th], f=o.face??1;
+  const L={t:36*s,ua:19*s,fa:18*s,th:23*s,sh:22*s,R:kid?9:11,bw:kid?12:15,lw:kid?5.2:7};
+  const H=[o.x,o.y], tor=o.torso??180;
+  const Sh=add(H,V(tor,L.t*.86)), N=add(H,V(tor,L.t));
+  const Hd=add(H,V(tor+(o.tilt||0),L.t+L.R*.92));
+  const B=o.bend||{}, bA=f>=0?-1:1, bL=f>=0?1:-1;
+  const [Eb,Wb]=ik(Sh,o.hb,L.ua,L.fa,B.hb??bA), [Ef,Wf]=ik(Sh,o.hf,L.ua,L.fa,B.hf??bA);
+  const [Kb,Fb]=ik(H,o.fb,L.th,L.sh,B.fb??bL), [Kf,Ff]=ik(H,o.ff,L.th,L.sh,B.ff??bL);
+  const shade=`stroke-opacity=".22"`;
+  const jambe=(K,F,back)=>{
+    let x=ln(H,K,C.leg[0],L.lw+1)+ln(K,F,C.leg[1],L.lw)+circ(F,L.lw*.72,C.foot);
+    if(back) x+=ln(H,K,"#000",L.lw+1,shade)+ln(K,F,"#000",L.lw,shade);
+    return x;
+  };
+  const bras=(E,W,back)=>{
+    const fore=C.sleeve>=1?C.armCol:SKIN;
+    let x=ln(Sh,E,C.sleeve>=1?C.armCol:SKIN,L.lw)+ln(E,W,fore,L.lw*.92);
+    if(C.sleeve<1) x+=ln(Sh,lerp(Sh,E,C.sleeve),C.tun,L.lw+1.6);
+    x+=circ(W,L.lw*.66,SKIN);
+    if(back) x+=ln(Sh,E,"#000",L.lw,shade)+ln(E,W,"#000",L.lw*.92,shade);
+    return x;
+  };
+  const d=V(tor,1), p=[d[1],-d[0]];
+  const at=(base,along,side)=>[base[0]+d[0]*along+p[0]*side,base[1]+d[1]*along+p[1]*side];
+  // jupe / tunique / pans
+  const sk=C.skirt, half=L.bw/2;
+  const skLen=sk.len*s, flare=kid?2.5:3.5;
+  let jupe=poly([at(H,3,-half),at(H,3,half),at(H,-skLen,half+flare),at(H,-skLen,-half-flare)],sk.col);
+  if(sk.strips){for(let i=-1;i<=1;i++)jupe+=ln(at(H,-2,i*half*.6),at(H,-skLen+1,i*(half+flare)*.6),sk.strips,1.3);}
+  if(sk.border)jupe+=ln(at(H,-skLen+1.2,-half-flare+.5),at(H,-skLen+1.2,half+flare-.5),sk.border,2.2);
+  // buste
+  let buste=ln(H,N,C.tun,L.bw);
+  if(o.th==="rome"){buste+=ln(at(H,L.t*.55,-half+1.5),at(H,L.t*.55,half-1.5),"#d4a63f",2)+ln(at(H,L.t*.72,-half+1.5),at(H,L.t*.72,half-1.5),"#d4a63f",2);}
+  if(o.th==="grece"){buste+=ln(at(H,L.t*.2,-half*.7),at(H,L.t*.95,half*.6),C.trim,2.2);}
+  if(o.th==="chevalier"){buste+=ln(at(H,L.t*.15,0),at(H,L.t*.85,0),C.trim,2.4)+ln(at(H,L.t*.6,-half*.6),at(H,L.t*.6,half*.6),C.trim,2.4);}
+  if(o.th==="chine"){if(kid)buste+=ln(at(H,L.t*.98,-half*.7),at(H,L.t*.4,half*.6),C.trim,2.4);else{for(let r=0;r<4;r++)buste+=ln(at(H,L.t*(.3+r*.16),-half+1),at(H,L.t*(.3+r*.16),half-1),"#5c3a26",1.5);buste+=ln(at(H,L.t*.25,0),at(H,L.t*.86,0),"#5c3a26",1.3);}}
+  if(o.th==="napoleon"){buste+=ln(at(H,L.t*.25,0),at(H,L.t*.92,0),C.trim,L.bw*.38)+ln(at(H,L.t*.95,-half*.5),at(H,L.t*.95,half*.5),"#c23a2e",2.4);}
+  buste+=ln(at(H,2.5,-half+1),at(H,2.5,half-1),o.th==="napoleon"?"#f2efe8":"#6b4226",2.4);
+  const cou=ln(N,Hd,SKIN,L.lw*.9);
+  return `<g>${jambe(Kb,Fb,1)}${bras(Eb,Wb,1)}${buste}${jambe(Kf,Ff,0)}${jupe}${cou}${tete(Hd,180-tor-(o.tilt||0),L.R,f,o,C)}${bras(Ef,Wf,0)}</g>`;
+}
+function tete(c,rot,R,f,o,C){
+  const ex=f*R*.28, sp=R*.3;
+  let h=`<g transform="translate(${n1(c[0])},${n1(c[1])}) rotate(${n1(rot)})">`;
+  h+=`<path d="M${-R},${-R*.1} A${R},${R} 0 0 1 ${R},${-R*.1} Z" fill="${C.hair}"/>`;
+  h+=circ([0,R*.06],R*.94,SKIN);
+  // yeux
+  const ey=-R*.02;
+  if(o.closed){h+=`<path d="M${n1(ex-sp-R*.13)},${n1(ey)} q${n1(R*.13)},${n1(R*.12)} ${n1(R*.26)},0 M${n1(ex+sp-R*.13)},${n1(ey)} q${n1(R*.13)},${n1(R*.12)} ${n1(R*.26)},0" stroke="#3a2a1e" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;}
+  else{h+=circ([ex-sp,ey],R*.11,"#2a1e16")+circ([ex+sp,ey],R*.11,"#2a1e16");}
+  h+=`<path d="M${n1(ex-R*.22)},${n1(R*.36)} q${n1(R*.22)},${n1(R*.2)} ${n1(R*.44)},0" stroke="#7a3b2a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  if(o.tongue)h+=`<ellipse cx="${n1(ex)}" cy="${n1(R*.5)}" rx="${n1(R*.13)}" ry="${n1(R*.18)}" fill="#e2727a"/>`;
+  if(o.kid)h+=circ([ex-sp-R*.12,R*.24],R*.13,"#eb9b8f","opacity=\".7\"")+circ([ex+sp+R*.12,R*.24],R*.13,"#eb9b8f","opacity=\".7\"");
+  // coiffe
+  if(o.crown){h+=`<path d="M${-R*.8},${-R*.6} L${-R*.8},${-R*1.35} L${-R*.4},${-R*.95} L0,${-R*1.5} L${R*.4},${-R*.95} L${R*.8},${-R*1.35} L${R*.8},${-R*.6} Z" fill="#e0b04a"/>`+circ([0,-R*.8],R*.12,"#c23a2e");}
+  else if(o.th==="rome"){
+    h+=`<path d="M${-R*1.04},${-R*.12} A${R*1.04},${R*1.04} 0 0 1 ${R*1.04},${-R*.12} Z" fill="#d4a63f"/>`;
+    h+=`<path d="M${-R*1.15},${-R*.12} L${R*1.15},${-R*.12}" stroke="#b08425" stroke-width="2"/>`;
+    h+=`<rect x="${n1(f>=0?-R*1.05:R*.75)}" y="${n1(-R*.12)}" width="${n1(R*.3)}" height="${n1(R*.55)}" rx="1.5" fill="#d4a63f"/>`;
+    h+=`<path d="M${-R*.75},${-R*.85} Q0,${-R*2.05} ${R*.75},${-R*.85} Q0,${-R*1.25} ${-R*.75},${-R*.85}Z" fill="#c23a2e"/>`;
+  }else if(o.th==="grece"){
+    for(let i=0;i<7;i++){const a=(-160+i*23.3)*RAD;const x=Math.cos(a)*R*.98,y=Math.sin(a)*R*.98-R*.05;
+      h+=`<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(R*.3)}" ry="${n1(R*.15)}" transform="rotate(${n1(a/RAD+90)} ${n1(x)} ${n1(y)})" fill="#6a9a4a"/>`;}
+  }else if(o.th==="chevalier"){
+    h+=`<path d="M${-R*1.06},${R*.1} L${-R*1.06},${-R*.2} A${R*1.06},${R*1.06} 0 0 1 ${R*1.06},${-R*.2} L${R*1.06},${R*.1} Z" fill="#a7afb9"/>`;
+    h+=`<path d="M${-R*1.06},${-R*.2} L${R*1.06},${-R*.2}" stroke="#7c8590" stroke-width="1.6"/>`;
+    h+=`<rect x="${n1(ex-R*.08)}" y="${n1(-R*.2)}" width="${n1(R*.16)}" height="${n1(R*.42)}" fill="#7c8590"/>`;
+    if(o.plume)h+=`<path d="M0,${-R*1.05} q${R*.9},${-R*.9} ${R*1.4},${-R*.3}" stroke="#c23a2e" stroke-width="${n1(R*.3)}" fill="none" stroke-linecap="round"/>`;
+  }else if(o.th==="chine"){
+    const bx=o.kid?0:f*R*.35;h+=circ([bx,-R*1.02],R*.42,C.hair)+ln([bx-R*.55,-R*1.0],[bx+R*.55,-R*1.04],"#e0b04a",1.5);
+    if(!o.kid)h+=`<path d="M${-R*.95},${-R*.35} Q0,${-R*.75} ${R*.95},${-R*.35}" stroke="#5c3a26" stroke-width="1.6" fill="none"/>`;
+  }else if(o.th==="napoleon"){
+    h+=`<path d="M${-R*1.75},${-R*.45} Q0,${-R*2.5} ${R*1.75},${-R*.45} Q0,${-R*1.05} ${-R*1.75},${-R*.45}Z" fill="#1c1c22"/>`;
+    h+=circ([0,-R*1.25],R*.3,"#2f5fa8")+circ([0,-R*1.25],R*.2,"#f2efe8")+circ([0,-R*1.25],R*.1,"#c23a2e");
+  }
+  return h+"</g>";
+}
+
+/* ---------- Décors ---------- */
+const SOL=138;
+const sol=()=>`<rect x="0" y="${SOL}" width="240" height="12" fill="#232c4e"/><line x1="0" y1="${SOL}" x2="240" y2="${SOL}" stroke="#3a4678" stroke-width="1.5"/>`;
+const coussin=(x,y,w,h,c="#7a5aa8")=>`<rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="${h/2.2}" fill="${c}"/><line x1="${x-w/2+4}" y1="${y-h/2}" x2="${x+w/2-4}" y2="${y-h/2}" stroke="#000" stroke-opacity=".15" stroke-width="1.2"/>`;
+const tapis=(x1,x2,c="#3a4f8c")=>`<rect x="${x1}" y="${SOL-4}" width="${x2-x1}" height="5" rx="2" fill="${c}"/>`;
+const lune=(x=212,y=24)=>`<path d="M${x},${y-13} a13,13 0 1 0 9,23 a10,10 0 0 1 -9,-23z" fill="#8db4d8"/>`;
+const etoiles=(pts)=>pts.map(([x,y,r])=>`<path d="M${x},${y-r} L${x+r*.3},${y-r*.3} L${x+r},${y} L${x+r*.3},${y+r*.3} L${x},${y+r} L${x-r*.3},${y+r*.3} L${x-r},${y} L${x-r*.3},${y-r*.3}Z" fill="#efe9df" opacity=".85"/>`).join("");
+const vitesse=(x,y,n=3,dir=-1)=>Array.from({length:n},(_,i)=>`<line x1="${x}" y1="${y+i*7}" x2="${x+dir*(14-i*3)}" y2="${y+i*7}" stroke="#efe9df" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`).join("");
+const bulle=(x,y,txt,w)=>`<g><rect x="${x-w/2}" y="${y-13}" width="${w}" height="22" rx="11" fill="#efe9df"/><path d="M${x+w/4},${y+8} l6,9 l2,-9z" fill="#efe9df"/><text x="${x}" y="${y+3}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="11" fill="#121829">${txt}</text></g>`;
+const colonne=(x,top=36)=>`<g fill="#e7e1d4"><rect x="${x-14}" y="${top}" width="28" height="6" rx="1"/><rect x="${x-10}" y="${top+6}" width="20" height="${SOL-top-12}"/><rect x="${x-14}" y="${SOL-6}" width="28" height="6" rx="1"/></g><g stroke="#c8c0ae" stroke-width="1.3">${[-5,0,5].map(o=>`<line x1="${x+o}" y1="${top+9}" x2="${x+o}" y2="${SOL-9}"/>`).join("")}</g>`;
+const tour=(x,top=48,w=34)=>`<g fill="#5b6488"><rect x="${x}" y="${top}" width="${w}" height="${SOL-top}"/>${[0,1,2].map(i=>`<rect x="${x+i*(w/2.5)}" y="${top-8}" width="${w/5}" height="9"/>`).join("")}</g><rect x="${x+w/2-5}" y="${SOL-20}" width="10" height="20" rx="5" fill="#2a3150"/><rect x="${x+w/2-3}" y="${top+14}" width="6" height="10" rx="3" fill="#e0b04a" opacity=".8"/>`;
+const scutum=(x,y,rot=0,w=26,h=16)=>`<g transform="translate(${x},${y}) rotate(${rot})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="3" fill="#b8382f" stroke="#e0b04a" stroke-width="1.5"/>${circ([0,0],3.4,"#e0b04a")}<line x1="${-w/2+3}" y1="0" x2="${-5}" y2="0" stroke="#e0b04a" stroke-width="1.2"/><line x1="5" y1="0" x2="${w/2-3}" y2="0" stroke="#e0b04a" stroke-width="1.2"/></g>`;
+const peluche=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})" fill="#b07a46">${circ([0,0],6,"#b07a46")}${circ([0,-8],4.6,"#b07a46")}${circ([-3.6,-11.5],1.9,"#b07a46")}${circ([3.6,-11.5],1.9,"#b07a46")}${circ([0,-7],1.6,"#e8c79c")}</g>`;
+const panier=(x)=>`<g><path d="M${x-15},${SOL-22} L${x+15},${SOL-22} L${x+11},${SOL} L${x-11},${SOL}Z" fill="#b8874a"/>${[0,1,2,3].map(i=>`<line x1="${x-14+i*.8}" y1="${SOL-17+i*5}" x2="${x+14-i*.8}" y2="${SOL-17+i*5}" stroke="#8a6232" stroke-width="1.3"/>`).join("")}<rect x="${x-17}" y="${SOL-25}" width="34" height="4" rx="2" fill="#8a6232"/></g>`;
+const fanions=()=>`<path d="M10,22 Q120,40 230,22" stroke="#a3abc6" stroke-width="1" fill="none"/>${[30,60,90,120,150,180,210].map((x,i)=>{const y=22+Math.sin((x-10)/220*Math.PI)*14;return `<path d="M${x-6},${y} L${x+6},${y} L${x},${y+12}Z" fill="${["#c23a2e","#e0b04a","#2f5fa8"][i%3]}"/>`}).join("")}`;
+const muret=(x1,x2,top)=>{let s=`<rect x="${x1}" y="${top}" width="${x2-x1}" height="${SOL-top}" fill="#8b8676"/>`;for(let r=0;r<Math.ceil((SOL-top)/9);r++){const y=top+r*9;s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#6c685b" stroke-width="1.2"/>`;for(let x=x1+(r%2?9:0);x<x2;x+=18)s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${Math.min(y+9,SOL)}" stroke="#6c685b" stroke-width="1.2"/>`;}return s;};
+const canon=(x)=>`<g><rect x="${x-4}" y="${SOL-30}" width="34" height="11" rx="5" fill="#3b3b44" transform="rotate(-14 ${x} ${SOL-24})"/>${circ([x+4,SOL-12],12,"none",`stroke="#8a6232" stroke-width="4"`)}${circ([x+4,SOL-12],2.5,"#8a6232")}</g>`;
+const tente=(x)=>`<path d="M${x},${SOL} L${x+26},${SOL-44} L${x+52},${SOL}Z" fill="#c9bfa6"/><path d="M${x+26},${SOL-44} L${x+20},${SOL} L${x+32},${SOL}Z" fill="#2a3150"/><line x1="${x+26}" y1="${SOL-44}" x2="${x+26}" y2="${SOL-54}" stroke="#a3abc6" stroke-width="1.5"/><path d="M${x+26},${SOL-54} l10,3 l-10,3z" fill="#c23a2e"/>`;
+const feu=(x)=>`<g><path d="M${x-9},${SOL} q-2,-12 9,-24 q11,12 9,24z" fill="#d0503f"/><path d="M${x-5},${SOL} q0,-8 5,-15 q6,7 5,15z" fill="#e0b04a"/>${ln([x-12,SOL-1],[x+12,SOL-3],"#6b4226",3)}</g>`;
+const trone=(x)=>`<g><rect x="${x-20}" y="58" width="7" height="${SOL-58}" rx="2" fill="#b08425"/><circle cx="${x-16.5}" cy="56" r="5" fill="#e0b04a"/><rect x="${x-20}" y="110" width="34" height="6" rx="2" fill="#b08425"/><rect x="${x-18}" y="104" width="30" height="7" rx="3" fill="#c23a2e"/><rect x="${x+10}" y="116" width="4" height="${SOL-116}" fill="#b08425"/><rect x="${x-14}" y="116" width="4" height="${SOL-116}" fill="#b08425"/></g>`;
+const pont=()=>`<path d="M0,${SOL} L0,${SOL-8} L240,${SOL-8} L240,${SOL}Z" fill="#6c685b"/><path d="M60,${SOL} A60,26 0 0 1 180,${SOL}" fill="#121829"/><path d="M0,${SOL-8} L240,${SOL-8}" stroke="#8b8676" stroke-width="3"/>`;
+const ailes=(x,y,rot=0)=>`<g transform="translate(${x},${y}) rotate(${rot})"><path d="M0,0 q-4,-18 10,-24 q-3,8 4,10 q-6,4 2,8 q-8,3 -16,6z" fill="#f4f1ea" stroke="#c8c0ae" stroke-width=".8"/></g>`;
+const aigle=(x,y)=>`<g fill="#e0b04a"><path d="M${x},${y} q-14,-10 -20,-2 q8,0 12,6 q-6,0 -8,4 q6,-1 10,2z"/><path d="M${x},${y} q14,-10 20,-2 q-8,0 -12,6 q6,0 8,4 q-6,-1 -10,2z"/>${circ([x,y-3],3.2,"#e0b04a")}<rect x="${x-4}" y="${y+6}" width="8" height="3" rx="1"/></g>`;
+
+/* ---------- Les 24 scènes ---------- */
+const SCENES={
+  "Le char de course":th=>
+    perso({th,x:178,y:93,torso:198,face:-1,hb:[148,99],hf:[152,101],fb:[172,SOL],ff:[186,SOL]})+
+    perso({th,kid:1,x:120,y:111,torso:-80,face:-1,hb:[98,SOL],hf:[104,SOL],fb:[148,99],ff:[152,101],bend:{hb:1,hf:1,fb:-1,ff:-1}})+vitesse(80,112,3,-1),
+  "La catapulte":th=>
+    perso({th,x:112,y:93,face:1,hb:[127,32],hf:[142,32],fb:[100,SOL],ff:[124,SOL],bend:{hb:1,hf:1}})+
+    perso({th,kid:1,x:135,y:46,face:1,hb:[122,12],hf:[150,10],fb:[128,72],ff:[146,70]})+
+    vitesse(170,24,3,1)+etoiles([[40,22,4],[195,60,3],[60,52,2.5]]),
+  "La marche de la légion":th=>
+    `<line x1="72" y1="16" x2="72" y2="${SOL}" stroke="#8a6232" stroke-width="3"/>`+aigle(72,18)+
+    perso({th,x:86,y:93,torso:182,face:1,hb:[72,72],hf:[74,62],fb:[80,SOL],ff:[108,114],bend:{hb:-1,hf:1}})+
+    perso({th,kid:1,x:160,y:110,torso:182,face:1,hb:[150,112],hf:[170,98],fb:[156,SOL],ff:[174,122]}),
+  "La tortue romaine":th=>
+    perso({th,x:58,y:115,torso:105,face:1,hb:[90,SOL],hf:[95,SOL],fb:[34,136],ff:[38,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+scutum(73,99,-15,34,18)+
+    perso({th,kid:1,x:150,y:125,torso:107,face:1,hb:[170,SOL],hf:[173,SOL],fb:[133,137],ff:[136,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+scutum(158,113,-17,24,13),
+  "L'aigle de la légion":th=>lune()+
+    perso({th,x:80,y:93,face:0,hb:[44,52],hf:[116,52],fb:[73,SOL],ff:[87,SOL],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1})+
+    perso({th,kid:1,x:165,y:110,face:0,hb:[143,84],hf:[187,84],fb:[160,SOL],ff:[170,SOL],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1})+aigle(122,22),
+  "La sentinelle endormie":th=>lune(30,24)+etoiles([[70,20,3],[120,34,2.5],[190,18,3]])+tapis(30,225)+
+    perso({th,x:92,y:126,torso:-90,face:1,hb:[88,116],hf:[96,115],fb:[134,132],ff:[138,130],closed:1})+
+    perso({th,kid:1,x:178,y:129,torso:-90,face:1,hb:[168,121],hf:[174,120],fb:[204,132],ff:[206,130],closed:1})+peluche(170,118,.9),
+  "Le saut d'Olympie":th=>colonne(214)+coussin(150,SOL,34,11)+
+    perso({th,x:66,y:93,face:1,hb:[54,44],hf:[80,44],fb:[58,SOL],ff:[74,SOL],bend:{hb:1,hf:-1}})+
+    perso({th,kid:1,x:150,y:86,torso:178,face:1,hb:[138,58],hf:[162,58],fb:[146,104],ff:[156,104],bend:{hb:1,hf:-1}})+vitesse(150,112,2,-1),
+  "Pégase s'envole":th=>tapis(10,190)+
+    perso({th,x:92,y:126,torso:-90,face:1,hb:[84,84],hf:[90,88],fb:[124,100],ff:[127,102],bend:{fb:1,ff:1,hb:-1,hf:-1}})+
+    perso({th,kid:1,x:128,y:88,torso:-92,face:1,hb:[84,82],hf:[90,86],fb:[156,86],ff:[158,90],bend:{hb:1,hf:1}})+ailes(118,82,-10)+etoiles([[180,30,3],[60,26,2.5],[210,64,2]]),
+  "Le lancer du disque":th=>panier(208)+
+    `<path d="M140,70 Q180,30 206,104" stroke="#efe9df" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="3 4" fill="none"/>`+circ([182,52],5,"#e0b04a")+
+    perso({th,x:48,y:93,face:1,hb:[40,72],hf:[64,40],fb:[42,SOL],ff:[56,SOL]})+
+    perso({th,kid:1,x:118,y:110,torso:170,face:1,hb:[98,104],hf:[140,72],fb:[108,SOL],ff:[128,SOL]}),
+  "La course du stade":th=>coussin(30,SOL,26,9)+
+    perso({th,x:196,y:93,face:-1,hb:[204,110],hf:[174,46],fb:[190,SOL],ff:[204,SOL],bend:{hf:-1}})+
+    perso({th,kid:1,x:112,y:107,torso:165,face:1,hb:[100,100],hf:[124,92],fb:[94,132],ff:[124,124]})+vitesse(86,92,3,-1),
+  "Hercule pousse le rocher":th=>
+    `<path d="M128,${SOL} q-6,-60 34,-70 q40,4 46,70z" fill="#5b6488"/>`+
+    perso({th,x:150,y:128,torso:168,face:-1,hb:[124,92],hf:[122,98],fb:[118,136],ff:[124,137],bend:{hb:1,hf:1}})+
+    perso({th,kid:1,x:90,y:113,torso:118,face:1,hb:[120,92],hf:[118,98],fb:[66,SOL],ff:[80,SOL],bend:{hb:1,hf:1}})+vitesse(56,96,3,-1),
+  "La colonne du temple":th=>colonne(214,24)+lune(30,26)+
+    perso({th,x:90,y:91,face:0,hb:[84,20],hf:[96,20],fb:[85,SOL-2],ff:[95,SOL-2],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1})+
+    perso({th,kid:1,x:150,y:107,face:0,hb:[146,64],hf:[154,64],fb:[147,SOL-2],ff:[153,SOL-2],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1}),
+  "La statue d'Athéna":th=>lune()+`<rect x="138" y="${SOL-8}" width="44" height="8" rx="1" fill="#e7e1d4"/>`+
+    perso({th,x:70,y:93,face:0,hb:[54,44],hf:[86,44],fb:[63,SOL],ff:[77,SOL],bend:{hb:1,hf:-1,fb:-1,ff:1},tongue:1})+
+    perso({th,kid:1,x:160,y:102,face:0,hb:[136,92],hf:[184,92],fb:[160,SOL-8],ff:[165,116],bend:{hb:1,hf:-1,ff:1}}),
+  "Le destrier":th=>fanions()+tour(196,56)+
+    perso({th,x:78,y:115,torso:100,face:1,hb:[112,SOL],hf:[116,SOL],fb:[52,136],ff:[56,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+
+    perso({th,kid:1,x:92,y:100,torso:176,face:1,hb:[104,104],hf:[104,70],fb:[86,118],ff:[100,118],plume:1})+
+    `<line x1="104" y1="76" x2="126" y2="22" stroke="#8a6232" stroke-width="2.5"/><path d="M126,22 l14,5 l-12,5z" fill="#c23a2e"/>`,
+  "Sous le pont-levis":th=>tour(196,40)+
+    `<path d="M150,${SOL} q8,-5 16,0 t16,0" stroke="#5d8fd0" stroke-width="2.5" fill="none"/>`+
+    perso({th,x:58,y:100,torso:100,face:1,hb:[96,SOL],hf:[100,SOL],fb:[18,136],ff:[22,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+
+    perso({th,kid:1,x:70,y:131,torso:93,face:1,hb:[98,SOL],hf:[102,137],fb:[46,136],ff:[50,137],bend:{fb:1,ff:1,hb:1,hf:1}}),
+  "La joute à genoux":th=>fanions()+
+    perso({th,x:142,y:115,torso:192,face:-1,hb:[150,100],hf:[110,98],fb:[164,137],ff:[160,137],bend:{fb:-1,ff:-1}})+
+    perso({th,kid:1,x:98,y:124,torso:176,face:1,hb:[92,118],hf:[124,88],fb:[80,137],ff:[84,137],bend:{fb:1,ff:1}}),
+  "L'adoubement":th=>lune(30,24)+
+    perso({th,kid:1,x:150,y:123,torso:-70,face:-1,hb:[102,137],hf:[106,136],fb:[164,137],ff:[166,137],bend:{fb:-1,ff:-1,hb:1,hf:1},closed:1})+
+    perso({th,x:200,y:93,face:-1,hb:[206,104],hf:[176,82],fb:[194,SOL],ff:[208,SOL],crown:1})+
+    `<line x1="176" y1="82" x2="140" y2="117" stroke="#d6dbe2" stroke-width="3" stroke-linecap="round"/><line x1="170" y1="76" x2="182" y2="88" stroke="#e0b04a" stroke-width="3" stroke-linecap="round"/>`,
+  "Le gardien du donjon":th=>tour(14,60,30)+lune(212,24)+etoiles([[150,22,3],[180,46,2.5]])+
+    perso({th,x:94,y:126,face:0,hb:[74,124],hf:[114,124],fb:[90,135],ff:[98,135],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1})+
+    perso({th,kid:1,x:170,y:129,face:0,hb:[157,128],hf:[183,128],fb:[167,135],ff:[173,135],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1}),
+  "Le salut du grognard":th=>
+    perso({th,x:72,y:116,torso:172,face:1,hb:[100,98],hf:[104,96],fb:[64,SOL],ff:[84,SOL]})+muret(48,118,104)+
+    perso({th,kid:1,x:166,y:110,face:-1,hb:[170,124],hf:[158,72],fb:[160,SOL],ff:[172,SOL],bend:{hf:1}})+bulle(196,40,"Garde à vous",80),
+  "La charge de cavalerie":th=>
+    perso({th,x:182,y:93,face:-1,hb:[190,110],hf:[170,44],fb:[176,SOL],ff:[190,SOL],bend:{hf:-1}})+bulle(150,22,"Halte !",56)+
+    perso({th,kid:1,x:84,y:110,torso:178,face:1,hb:[76,102],hf:[96,96],fb:[80,SOL],ff:[98,120]})+vitesse(58,100,3,-1),
+  "Le boulet de canon":th=>canon(14)+tapis(70,200)+
+    `<path d="M104,92 a28,28 0 1 1 -4,40" stroke="#efe9df" stroke-opacity=".45" stroke-width="2" fill="none" stroke-dasharray="3 4"/>`+
+    perso({th,kid:1,x:134,y:126,torso:-140,face:-1,hb:[124,114],hf:[121,116],fb:[122,121],ff:[124,123],bend:{fb:-1,ff:-1,hb:1,hf:1}})+
+    perso({th,x:206,y:115,torso:186,face:-1,hb:[192,82],hf:[188,84],fb:[226,137],ff:[224,137],bend:{fb:-1,ff:-1}}),
+  "Le pont d'Arcole":th=>pont()+
+    perso({th,x:118,y:93,face:1,hb:[134,80],hf:[124,80],fb:[110,SOL-8],ff:[128,SOL-8],bend:{hb:-1,hf:-1}})+
+    perso({th,kid:1,x:110,y:72,torso:90,face:1,hb:[158,67],hf:[160,72],fb:[82,70],ff:[84,74],bend:{hb:-1,hf:-1}})+
+    `<line x1="210" y1="${SOL-8}" x2="210" y2="70" stroke="#a3abc6" stroke-width="2"/><rect x="211" y="70" width="8" height="16" fill="#2f5fa8"/><rect x="219" y="70" width="8" height="16" fill="#f2efe8"/><rect x="227" y="70" width="8" height="16" fill="#c23a2e"/>`,
+  "Le bivouac":th=>tente(4)+feu(220)+etoiles([[80,20,3.5],[110,40,2.5],[140,16,3],[170,34,2.5],[120,62,2]])+
+    perso({th,x:108,y:126,torso:-90,face:1,hb:[104,116],hf:[112,115],fb:[152,132],ff:[156,130],closed:1})+
+    perso({th,kid:1,x:178,y:130,torso:-90,face:1,hb:[170,122],hf:[148,104],fb:[204,133],ff:[206,131],bend:{hf:1}}),
+  "L'Empereur sur son trône":th=>trone(128)+
+    perso({th,kid:1,x:126,y:106,face:1,hb:[138,104],hf:[142,72],fb:[140,134],ff:[146,134],bend:{fb:1,ff:1}})+
+    perso({th,x:204,y:93,torso:212,face:-1,hb:[194,74],hf:[178,96],fb:[200,SOL],ff:[214,SOL]})
+};
+function illustration(x){
+  const f=SCENES[x.titre]; if(!f) return "";
+  const nuit = x.ph==="calme";
+  return `<svg viewBox="0 0 240 150" role="img" aria-label="${x.titre}"><rect width="240" height="150" fill="${nuit?"#151c33":"#1b2340"}"/>${sol()}${f(x.t)}</svg>`;
+}
+/* ---------- Décors et scènes : yoga en famille & apaisement ---------- */
+const pointes=(H,tor,len,n,sz,col="#6a9a4a")=>{let s="";const d=V(tor,1),p=[d[1],-d[0]];
+  for(let i=0;i<n;i++){const t=.15+i*(.75/(n-1)),b=add(H,[d[0]*len*t,d[1]*len*t]);
+    s+=poly([add(b,[-d[0]*sz*.55,-d[1]*sz*.55]),add(b,[p[0]*sz,p[1]*sz]),add(b,[d[0]*sz*.55,d[1]*sz*.55])],col);}
+  return s;};
+const queue=(x,y,dir=-1,col="#6a9a4a")=>`<path d="M${x},${y} q${dir*16},-2 ${dir*22},-14 q${dir*2},-6 ${dir*-3},-5" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>`+poly([[x+dir*19,y-22],[x+dir*25,y-14],[x+dir*13,y-15]],col);
+const aqueduc=()=>{let s=`<rect x="0" y="24" width="240" height="7" fill="#323b66"/>`;for(let x=0;x<240;x+=40)s+=`<path d="M${x},${SOL} V52 A20,20 0 0 1 ${x+40},52 V${SOL}" fill="none" stroke="#2c355e" stroke-width="7"/><path d="M${x},31 V40 A20,12 0 0 1 ${x+40},40 V31" fill="none" stroke="#2c355e" stroke-width="5"/>`;return s;};
+const vagues=(y=SOL)=>`<rect x="0" y="${y}" width="240" height="${150-y}" fill="#1f3a66"/>`+[0,1].map(r=>`<path d="${Array.from({length:13},(_,i)=>`M${i*20-8+r*10},${y+3+r*6} q5,-4 10,0 t10,0`).join(" ")}" stroke="#5d8fd0" stroke-width="1.8" fill="none"/>`).join("");
+const voile=(x,base,h,flag)=>`<line x1="${x}" y1="${base}" x2="${x}" y2="${base-h}" stroke="#8a6232" stroke-width="3"/><path d="M${x+2},${base-h+6} Q${x+30},${base-h/2} ${x+2},${base-10}Z" fill="#e7e1d4"/>`+(flag?`<rect x="${x}" y="${base-h-9}" width="5" height="8" fill="#2f5fa8"/><rect x="${x+5}" y="${base-h-9}" width="5" height="8" fill="#f2efe8"/><rect x="${x+10}" y="${base-h-9}" width="5" height="8" fill="#c23a2e"/>`:"");
+const tambour=(x)=>`<g><rect x="${x-13}" y="${SOL-22}" width="26" height="22" fill="#2f5fa8"/><path d="M${x-13},${SOL-20} l6.5,18 l6.5,-18 l6.5,18 l6.5,-18" stroke="#e0b04a" stroke-width="1.4" fill="none"/><ellipse cx="${x}" cy="${SOL-22}" rx="13" ry="4" fill="#efe9df"/><rect x="${x-13}" y="${SOL-4}" width="26" height="4" fill="#c23a2e"/></g>`;
+const notes=(x,y)=>`<g fill="#efe9df" opacity=".7"><circle cx="${x}" cy="${y}" r="3"/><rect x="${x+2}" y="${y-13}" width="1.5" height="13"/><circle cx="${x+14}" cy="${y-8}" r="3"/><rect x="${x+16}" y="${y-21}" width="1.5" height="13"/></g>`;
+const fleche=(x1,x2,y)=>`<path d="M${x1},${y} H${x2}" stroke="#e0b04a" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M${x2},${y-6} l8,6 l-8,6z" fill="#e0b04a"/><path d="M${x1},${y-6} l-8,6 l8,6z" fill="#e0b04a"/>`;
+const feuilles=(x,y)=>[-50,-10,30,70].map(a=>`<ellipse cx="${x+Math.sin(a*RAD)*7}" cy="${y-Math.cos(a*RAD)*7}" rx="2.6" ry="6" transform="rotate(${a} ${x+Math.sin(a*RAD)*7} ${y-Math.cos(a*RAD)*7})" fill="#6a9a4a"/>`).join("")+circ([x+4,y-2],2,"#3d3a5c");
+const balance=(x,y,h)=>`<path d="M${x},${y} q-8,${h/2} 0,${h}" stroke="#efe9df" stroke-opacity=".5" stroke-width="2" fill="none"/><path d="M${x+6},${y+6} q-5,${h/2-6} 0,${h-12}" stroke="#efe9df" stroke-opacity=".35" stroke-width="2" fill="none"/>`;
+const flocons=(pts)=>pts.map(([x,y])=>`<g stroke="#ffffff" stroke-width="1.2" opacity=".9"><line x1="${x-4}" y1="${y}" x2="${x+4}" y2="${y}"/><line x1="${x-2}" y1="${y-3.5}" x2="${x+2}" y2="${y+3.5}"/><line x1="${x+2}" y1="${y-3.5}" x2="${x-2}" y2="${y+3.5}"/></g>`).join("");
+
+Object.assign(SCENES,{
+  "L'aqueduc à deux étages":th=>aqueduc()+
+    perso({th,x:86,y:98,torso:95,face:1,hb:[122,SOL],hf:[126,SOL],fb:[60,137],ff:[64,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+
+    perso({th,kid:1,x:100,y:118,torso:55,face:1,hb:[117,SOL],hf:[120,SOL],fb:[86,SOL],ff:[89,SOL],tilt:15}),
+  "Le lézard du Forum":th=>colonne(214,40)+colonne(176,60)+tapis(10,160)+
+    perso({th,x:118,y:128,torso:-90,face:-1,hb:[116,134],hf:[64,116],fb:[160,134],ff:[136,132],bend:{ff:1,hf:-1}})+
+    perso({th,kid:1,x:46,y:131,torso:-90,face:-1,hb:[45,135],hf:[12,123],fb:[72,135],ff:[58,133],bend:{ff:1,hf:-1}}),
+  "La toge de César":th=>lune(30,24)+tapis(50,200)+
+    perso({th,kid:1,x:126,y:129,torso:-90,face:-1,hb:[120,124],hf:[122,124],fb:[154,133],ff:[156,131],closed:1})+
+    `<rect x="102" y="117" width="58" height="19" rx="9" fill="#b8382f"/><path d="M110,118 l10,17 M126,118 l10,17 M142,118 l10,17" stroke="#e0b04a" stroke-width="2"/>`+
+    perso({th,x:176,y:113,torso:212,face:-1,hb:[124,114],hf:[146,113],fb:[200,137],ff:[196,137],bend:{fb:-1,ff:-1,hb:1,hf:1}}),
+  "Le bateau d'Ulysse":th=>vagues(SOL-2)+voile(118,74,52,0)+
+    perso({th,x:80,y:132,torso:202,face:1,hb:[100,104],hf:[104,108],fb:[120,112],ff:[122,115]})+
+    perso({th,kid:1,x:140,y:134,torso:158,face:-1,hb:[130,116],hf:[128,119],fb:[121,112],ff:[123,115]}),
+  "L'olivier à deux troncs":th=>lune()+
+    perso({th,x:100,y:93,face:0,hb:[118,98],hf:[78,34],fb:[103,SOL],ff:[102,118],bend:{hb:-1,hf:1,fb:-1,ff:1}})+
+    perso({th,kid:1,x:132,y:110,face:0,hb:[110,98],hf:[150,70],fb:[129,SOL],ff:[130,124],bend:{hb:1,hf:-1,fb:1,ff:-1}})+
+    feuilles(78,30)+feuilles(152,66),
+  "L'étoile d'Uranie":th=>etoiles([[24,20,3],[60,34,2.5],[200,18,3],[226,52,2]])+
+    `<path d="M24,20 L60,34 M200,18 L226,52" stroke="#efe9df" stroke-opacity=".3"/>`+
+    perso({th,kid:1,x:62,y:129,torso:165,face:1,hb:[80,114],hf:[82,117],fb:[78,136],ff:[82,137],tilt:20,closed:1})+
+    fleche(98,128,104)+
+    perso({th,kid:1,x:172,y:110,face:0,hb:[148,84],hf:[196,84],fb:[158,SOL],ff:[186,SOL],bend:{hb:1,hf:-1,fb:-1,ff:1}}),
+  "Les tours jumelles":th=>tour(4,56,30)+tour(206,56,30)+
+    perso({th,x:94,y:100,torso:156,face:-1,hb:[124,94],hf:[122,98],fb:[86,SOL],ff:[72,SOL]})+
+    perso({th,kid:1,x:142,y:114,torso:206,face:1,hb:[118,100],hf:[120,104],fb:[152,SOL],ff:[162,SOL]})+
+    `<path d="M154,68 v-22 M148,54 l6,-8 l6,8" stroke="#e0b04a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  "Le faucon du château":th=>tour(206,46,30)+tapis(10,200)+
+    perso({th,x:60,y:124,torso:-128,face:-1,hb:[56,96],hf:[60,98],fb:[66,96],ff:[70,98],bend:{fb:-1,ff:-1,hb:1,hf:1},tilt:-20})+
+    perso({th,kid:1,x:160,y:129,torso:-100,face:-1,hb:[116,116],hf:[118,119],fb:[188,121],ff:[190,124],bend:{hb:1,hf:1,fb:1,ff:1}})+
+    ailes(146,124,-60)+vitesse(102,112,3,-1),
+  "Le dragon se réveille":th=>lune(212,22)+
+    queue(34,116,-1)+pointes([58,115],105,36,4,5)+
+    perso({th,x:58,y:115,torso:105,face:1,hb:[90,SOL],hf:[95,SOL],fb:[34,136],ff:[38,137],bend:{fb:1,ff:1,hb:-1,hf:-1},tilt:35,closed:1})+
+    `<path d="M50,100 Q72,82 96,104" stroke="#e0b04a" stroke-width="1.6" fill="none" stroke-dasharray="3 3"/>`+
+    queue(134,126,-1)+pointes([150,125],107,22,3,4)+
+    perso({th,kid:1,x:150,y:125,torso:107,face:1,hb:[170,SOL],hf:[173,SOL],fb:[133,137],ff:[136,137],bend:{fb:1,ff:1,hb:-1,hf:-1},tilt:-35})+
+    `<g fill="#efe9df" opacity=".55"><circle cx="186" cy="100" r="4"/><circle cx="194" cy="94" r="5"/><circle cx="204" cy="90" r="6"/></g>`,
+  "La marche croisée de la Garde":th=>tambour(214)+notes(196,60)+
+    perso({th,x:76,y:93,torso:182,face:1,hb:[96,96],hf:[60,104],fb:[72,SOL],ff:[90,118],bend:{hb:1}})+
+    perso({th,kid:1,x:152,y:110,torso:182,face:1,hb:[164,106],hf:[142,114],fb:[150,SOL],ff:[161,124],bend:{hb:1}}),
+  "La neige du Grand-Saint-Bernard":th=>`<rect width="240" height="150" fill="#b9c9de"/>`+
+    `<g fill="none" stroke="#e8eef6" stroke-width="5" stroke-linecap="round"><path d="M46,58 A40,40 0 0 0 52,104"/><path d="M114,58 A40,40 0 0 1 108,104"/><path d="M62,${SOL-4} Q80,${SOL+6} 98,${SOL-4}"/><path d="M148,84 A26,26 0 0 0 152,112"/><path d="M192,84 A26,26 0 0 1 188,112"/></g>`+
+    flocons([[20,20],[70,14],[130,24],[200,16],[226,60],[16,120],[224,130]])+
+    perso({th,x:80,y:88,face:0,hb:[46,58],hf:[114,58],fb:[62,SOL-4],ff:[98,SOL-4],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1})+
+    perso({th,kid:1,x:170,y:106,face:0,hb:[148,84],hf:[192,84],fb:[158,SOL-2],ff:[182,SOL-2],bend:{hb:1,hf:-1,fb:-1,ff:1},closed:1}),
+  "La frégate de l'Empereur":th=>vagues(SOL-2)+voile(40,104,70,1)+etoiles([[150,20,3],[200,36,2.5]])+lune(220,22)+
+    perso({th,x:96,y:128,torso:172,face:1,hb:[126,110],hf:[128,113],fb:[140,134],ff:[144,132]})+
+    perso({th,kid:1,x:118,y:131,torso:186,face:1,hb:[126,116],hf:[128,118],fb:[146,136],ff:[150,135],closed:1})+
+    balance(84,78,40)+`<g transform="translate(320,0) scale(-1,1)">${balance(156,78,40)}</g>`,
+  "La carte de campagne":th=>lune(30,24)+tapis(50,200)+
+    perso({th,kid:1,x:126,y:129,torso:-90,face:-1,hb:[120,134],hf:[124,134],fb:[154,133],ff:[156,131],closed:1})+
+    `<path d="M104,121 l4,-5 l4,5 l4,-5 l4,5" stroke="#e0b04a" stroke-width="1.6" fill="none"/><path d="M122,121 q4,-4 8,0 t8,0" stroke="#5d8fd0" stroke-width="1.8" fill="none"/>`+
+    `<rect x="62" y="104" width="30" height="20" rx="2" fill="#e7dcc0" transform="rotate(-8 77 114)"/><path d="M66,112 l6,-4 l5,5 l6,-6 M68,119 q6,-3 14,1" stroke="#8a6232" stroke-width="1.2" fill="none" transform="rotate(-8 77 114)"/>`+
+    perso({th,x:176,y:113,torso:212,face:-1,hb:[134,120],hf:[178,116],fb:[200,137],ff:[196,137],bend:{fb:-1,ff:-1,hb:1}})
+});
+/* ---------- Décors et scènes : Chine impériale ---------- */
+const lanterne=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><circle r="16" fill="#e0b04a" opacity=".12"/><line x1="0" y1="-16" x2="0" y2="-8" stroke="#e0b04a" stroke-width="1.4"/><ellipse rx="9" ry="8" fill="#c23a2e"/><path d="M-4,-7 Q-7,0 -4,7 M4,-7 Q7,0 4,7" stroke="#e05a48" stroke-width="1.2" fill="none"/><rect x="-5" y="-9.5" width="10" height="3" rx="1" fill="#e0b04a"/><rect x="-5" y="6.5" width="10" height="3" rx="1" fill="#e0b04a"/><line x1="0" y1="9" x2="0" y2="17" stroke="#e0b04a" stroke-width="1.6"/></g>`;
+const fil=(y)=>`<path d="M0,${y} Q120,${y+16} 240,${y}" stroke="#a3abc6" stroke-width="1" fill="none"/>`;
+const bambou=(x,top=30)=>{let s=`<line x1="${x}" y1="${SOL}" x2="${x}" y2="${top}" stroke="#4f8a4f" stroke-width="5"/>`;for(let y=SOL-18;y>top;y-=18)s+=`<line x1="${x-3.5}" y1="${y}" x2="${x+3.5}" y2="${y}" stroke="#2f5f3a" stroke-width="2"/>`;s+=[[top+6,1],[top+30,-1],[top+58,1]].map(([y,d])=>`<ellipse cx="${x+d*10}" cy="${y}" rx="10" ry="2.6" transform="rotate(${d*-25} ${x+d*10} ${y})" fill="#6a9a4a"/>`).join("");return s;};
+const pagode=(x)=>{let s=`<rect x="${x-9}" y="44" width="18" height="${SOL-44}" fill="#5b3a4a"/>`;[[44,28],[72,34],[100,40]].forEach(([y,w])=>{s+=`<path d="M${x-w},${y+2} Q${x},${y-8} ${x+w},${y+2} L${x+w-6},${y+6} L${x-w+6},${y+6}Z" fill="#c23a2e"/><rect x="${x-w/2}" y="${y+6}" width="${w}" height="20" fill="#7a4a5a"/>`;});return s+`<line x1="${x}" y1="36" x2="${x}" y2="22" stroke="#e0b04a" stroke-width="2"/>`+circ([x,20],2.5,"#e0b04a");};
+const muraille=(top=84)=>{let s=`<rect x="0" y="${top}" width="240" height="${SOL-top}" fill="#3e4677"/>`;for(let x=0;x<240;x+=20)s+=`<rect x="${x}" y="${top-8}" width="11" height="9" fill="#3e4677"/>`;for(let y=top+10;y<SOL;y+=10)s+=`<line x1="0" y1="${y}" x2="240" y2="${y}" stroke="#343c69" stroke-width="1.2"/>`;return s+`<rect x="196" y="${top-34}" width="30" height="34" fill="#3e4677"/><path d="M190,${top-34} Q211,${top-46} 232,${top-34}Z" fill="#c23a2e"/>`;};
+const peches=(x,y)=>`<path d="M${x+60},${y-10} Q${x+20},${y} ${x-20},${y+10}" stroke="#6b4226" stroke-width="4" fill="none" stroke-linecap="round"/>`+[[x+30,y+4],[x+6,y+12],[x-12,y+16]].map(([a,b])=>`<ellipse cx="${a+6}" cy="${b-2}" rx="5" ry="2.4" fill="#6a9a4a"/>`+circ([a,b+4],5,"#f2a07b")+circ([a-1.5,b+2.5],1.6,"#f7c7a8")).join("");
+const sceau=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-9" y="-9" width="18" height="18" rx="2" fill="#c23a2e"/><rect x="-6.5" y="-6.5" width="13" height="13" fill="none" stroke="#efe9df" stroke-width="1.2"/></g>`;
+const teteDragon=(x,y)=>`<g transform="translate(${x},${y})"><path d="M-14,4 Q-12,-14 6,-12 L18,-8 Q22,0 16,6 L4,10 Q-8,12 -14,4Z" fill="#c23a2e"/><path d="M6,-12 l4,-10 l3,9 M-4,-12 l-2,-9 l6,6" stroke="#e0b04a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${circ([4,-4],3.2,"#efe9df")}${circ([5,-4],1.6,"#121829")}<path d="M10,4 l8,3 M-12,6 q-8,6 -14,2" stroke="#e0b04a" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+const cerfVolant=(x,y)=>`<path d="M${x},${y-32} L${x+30},${y} L${x},${y+18} L${x-30},${y}Z" fill="#c23a2e" opacity=".9"/><path d="M${x},${y-32} V${y+18} M${x-30},${y} H${x+30}" stroke="#e0b04a" stroke-width="1.2"/><path d="M${x},${y+18} q-8,10 2,18 q10,8 0,18" stroke="#e0b04a" stroke-width="1.4" fill="none"/>`;
+
+Object.assign(SCENES,{
+  "Le palanquin de l'Empereur":th=>fil(18)+lanterne(30,28)+lanterne(178,34)+lanterne(218,28)+
+    perso({th,x:100,y:93,face:1,hb:[124,84],hf:[126,87],fb:[90,SOL],ff:[112,SOL],bend:{hb:-1,hf:-1}})+
+    perso({th,kid:1,x:118,y:82,torso:180,face:1,hb:[108,62],hf:[132,64],fb:[136,96],ff:[140,98],bend:{fb:1,ff:1}}),
+  "La Grande Muraille":th=>muraille(84)+
+    perso({th,x:112,y:115,torso:105,face:1,hb:[144,SOL],hf:[149,SOL],fb:[88,136],ff:[92,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+
+    perso({th,kid:1,x:116,y:70,torso:172,face:1,hb:[102,46],hf:[132,46],fb:[108,86],ff:[124,84],bend:{hb:1,hf:-1}})+vitesse(90,62,3,-1),
+  "La danse du dragon":th=>fil(16)+lanterne(30,26)+lanterne(214,26)+
+    `<path d="M164,34 C140,10 128,52 108,42 S78,22 58,38 q-8,6 -16,0" stroke="#c23a2e" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M164,34 C140,10 128,52 108,42 S78,22 58,38" stroke="#e0b04a" stroke-width="2" fill="none" stroke-dasharray="2 5"/>`+
+    `<line x1="160" y1="56" x2="164" y2="30" stroke="#8a6232" stroke-width="2.5"/><line x1="108" y1="72" x2="108" y2="44" stroke="#8a6232" stroke-width="2.5"/>`+teteDragon(170,28)+
+    perso({th,x:152,y:93,face:1,hb:[158,58],hf:[162,56],fb:[144,SOL],ff:[162,SOL],bend:{hb:1,hf:1}})+
+    perso({th,kid:1,x:104,y:110,face:1,hb:[106,72],hf:[110,74],fb:[98,SOL],ff:[112,SOL],bend:{hb:1,hf:1}}),
+  "Le cerf-volant":th=>etoiles([[30,30,3],[210,24,2.5]])+cerfVolant(120,34)+tapis(40,200)+
+    perso({th,x:112,y:93,face:1,hb:[118,32],hf:[128,30],fb:[102,SOL],ff:[122,SOL],bend:{hb:1,hf:1}})+
+    perso({th,kid:1,x:112,y:26,torso:92,face:1,hb:[152,20],hf:[154,26],fb:[84,22],ff:[86,28],bend:{hb:-1,hf:-1}})+vitesse(62,22,3,-1),
+  "Le tigre bondit":th=>bambou(220,36)+bambou(206,60)+
+    queue(34,116,-1,"#e08a2a")+perso({th,x:58,y:115,torso:105,face:1,hb:[90,SOL],hf:[95,SOL],fb:[34,136],ff:[38,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})+
+    queue(118,104,-1,"#e08a2a")+perso({th,kid:1,x:136,y:102,torso:118,face:1,hb:[172,100],hf:[174,106],fb:[118,112],ff:[121,116]})+
+    bulle(176,44,"Raaah !",60)+vitesse(110,92,3,-1),
+  "Le singe malicieux":th=>peches(180,20)+
+    perso({th,x:176,y:88,face:0,hb:[166,26],hf:[186,30],fb:[170,SOL-2],ff:[182,SOL-2],bend:{hb:1,hf:-1,fb:-1,ff:1}})+
+    `<path d="M66,128 q-18,4 -16,-14 q2,-10 10,-6" stroke="#6b4226" stroke-width="3" fill="none" stroke-linecap="round"/>`+
+    perso({th,kid:1,x:76,y:124,torso:176,face:1,hb:[78,80],hf:[68,104],fb:[66,SOL],ff:[90,SOL],bend:{hb:1,hf:1}})+vitesse(56,96,2,-1),
+  "La grue sur une patte":th=>lune(120,24)+bambou(14,30)+bambou(226,40)+
+    perso({th,x:76,y:93,face:1,hb:[46,64],hf:[106,64],fb:[76,SOL],ff:[94,118],bend:{hb:1,hf:-1,ff:1},closed:1})+
+    perso({th,kid:1,x:166,y:110,face:-1,hb:[184,90],hf:[146,90],fb:[166,SOL],ff:[154,124],bend:{hb:-1,hf:1,ff:-1},closed:1}),
+  "Le guerrier de terre cuite":th=>
+    [24,48,196,220].map((x,i)=>`<g opacity=".55">${circ([x,64],7,"#8c5a3c")}${circ([x,56],3.5,"#5c3a26")}<rect x="${x-7}" y="72" width="14" height="30" rx="3" fill="#8c5a3c"/><rect x="${x-6}" y="102" width="5" height="${SOL-102}" fill="#6b4a35"/><rect x="${x+1}" y="102" width="5" height="${SOL-102}" fill="#6b4a35"/></g>`).join("")+
+    perso({th,x:92,y:93,face:0,hb:[84,98],hf:[100,98],fb:[86,SOL],ff:[98,SOL],bend:{hb:1,hf:-1,fb:-1,ff:1}})+
+    perso({th,kid:1,x:152,y:110,face:0,hb:[146,113],hf:[158,113],fb:[148,SOL],ff:[156,SOL],bend:{hb:1,hf:-1,fb:-1,ff:1},tongue:1}),
+  "Le pinceau du calligraphe":th=>lune(30,24)+tapis(50,200)+
+    perso({th,kid:1,x:126,y:129,torso:-90,face:-1,hb:[120,134],hf:[124,134],fb:[154,133],ff:[156,131],closed:1})+
+    `<text x="128" y="114" text-anchor="middle" font-size="22" font-family="'Noto Serif SC','Songti SC',serif" fill="#e0b04a">月</text>`+
+    `<rect x="60" y="126" width="26" height="8" rx="2" fill="#1c1c22"/><line x1="70" y1="124" x2="92" y2="104" stroke="#8a6232" stroke-width="2.5" stroke-linecap="round"/><path d="M70,124 l-3,4 l5,-1z" fill="#1c1c22"/>`+
+    perso({th,x:176,y:113,torso:212,face:-1,hb:[134,118],hf:[178,116],fb:[200,137],ff:[196,137],bend:{fb:-1,ff:-1,hb:1}}),
+  "L'ours qui se balance":th=>lune(212,24)+bambou(16,40)+
+    perso({th,x:92,y:126,torso:172,face:1,hb:[104,128],hf:[106,126],fb:[88,135],ff:[100,135],bend:{fb:1,ff:-1,hb:-1,hf:-1},closed:1})+balance(66,86,40)+
+    perso({th,kid:1,x:166,y:129,torso:188,face:-1,hb:[158,130],hf:[156,129],fb:[170,135],ff:[162,135],bend:{fb:-1,ff:1,hb:1,hf:1},closed:1})+`<g transform="translate(382,0) scale(-1,1)">${balance(190,98,30)}</g>`,
+  "La lanterne qui s'allume":th=>lune(206,26)+
+    `<path d="M122,98 Q140,70 168,46" stroke="#e0b04a" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>`+lanterne(170,44,.8)+
+    perso({th,x:84,y:126,face:1,hb:[110,108],hf:[112,112],fb:[80,135],ff:[92,135],bend:{fb:1,ff:-1,hb:-1,hf:-1},closed:1})+
+    perso({th,kid:1,x:156,y:129,face:-1,hb:[136,116],hf:[134,119],fb:[160,135],ff:[152,135],bend:{fb:-1,ff:1,hb:1,hf:1},closed:1})+lanterne(122,108,.75),
+  "La barque sur le fleuve Jaune":th=>`<rect x="0" y="${SOL-2}" width="240" height="20" fill="#6b5a2e"/>`+[0,1].map(r=>`<path d="${Array.from({length:13},(_,i)=>`M${i*20-8+r*10},${SOL+3+r*6} q5,-4 10,0 t10,0`).join(" ")}" stroke="#b39a52" stroke-width="1.8" fill="none"/>`).join("")+
+    bambou(16,40)+bambou(28,64)+lune(214,24)+
+    perso({th,x:98,y:122,torso:172,face:1,hb:[132,110],hf:[134,113],fb:[140,130],ff:[144,128]})+
+    perso({th,kid:1,x:120,y:125,torso:186,face:1,hb:[128,111],hf:[130,113],fb:[148,131],ff:[152,130],closed:1})+
+    `<line x1="132" y1="111" x2="176" y2="144" stroke="#8a6232" stroke-width="3" stroke-linecap="round"/><ellipse cx="178" cy="145" rx="7" ry="3" fill="#8a6232"/>`+
+    `<path d="M66,${SOL-14} Q120,${SOL-4} 174,${SOL-14} L166,${SOL+2} Q120,${SOL+8} 74,${SOL+2}Z" fill="#8a4a2a"/><path d="M66,${SOL-14} Q120,${SOL-4} 174,${SOL-14}" stroke="#e0b04a" stroke-width="1.6" fill="none"/>`
+});
+/* ---------- Scènes : yoga à deux (lot 2) & cloche ---------- */
+const paifang=()=>`<rect x="22" y="40" width="9" height="${SOL-40}" fill="#a83228"/><rect x="209" y="40" width="9" height="${SOL-40}" fill="#a83228"/><rect x="14" y="44" width="212" height="7" fill="#a83228"/><path d="M6,40 Q120,20 234,40 L226,30 Q120,12 14,30Z" fill="#c23a2e"/><rect x="106" y="32" width="28" height="12" rx="1" fill="#e0b04a"/>`;
+const soleil=(x,y)=>`<g>${Array.from({length:12},(_,i)=>{const a=i*30*RAD;return ln([x+Math.cos(a)*18,y+Math.sin(a)*18],[x+Math.cos(a)*26,y+Math.sin(a)*26],"#e0b04a",2.4)}).join("")}${circ([x,y],14,"#e0b04a")}</g>`;
+const ponts=()=>{let s="";for(let x=0;x<240;x+=48)s+=`<path d="M${x},70 A24,22 0 0 1 ${x+48},70" fill="none" stroke="#2c355e" stroke-width="6"/>`;return `<rect x="0" y="60" width="240" height="6" fill="#2c355e"/>`+s;};
+const rempart=()=>{let s=`<rect x="0" y="66" width="240" height="${SOL-66}" fill="#2a3256"/>`;for(let x=0;x<240;x+=24)s+=`<rect x="${x}" y="58" width="14" height="9" fill="#2a3256"/>`;return s;};
+const cloche=(x,y)=>`<g transform="translate(${x},${y}) rotate(12)"><path d="M-12,8 Q-12,-14 0,-14 Q12,-14 12,8 L15,12 L-15,12Z" fill="#e0b04a"/>${circ([0,15],3.4,"#a77d22")}<rect x="-3" y="-19" width="6" height="6" rx="2" fill="#a77d22"/></g>`;
+
+Object.assign(SCENES,{
+  "La porte de la Cité interdite":th=>paifang()+lanterne(64,66,.7)+lanterne(176,66,.7)+
+    perso({th,x:86,y:93,torso:40,face:1,hb:[126,127],hf:[129,125],fb:[78,SOL],ff:[94,SOL]})+
+    perso({th,kid:1,x:166,y:110,torso:-50,face:-1,hb:[132,127],hf:[130,125],fb:[160,SOL],ff:[172,SOL]}),
+  "Le pont de César":th=>ponts()+tapis(30,210)+
+    perso({th,x:110,y:130,torso:90,face:1,hb:[144,98],hf:[147,96],fb:[88,SOL],ff:[92,SOL],bend:{fb:-1,ff:-1,hb:-1,hf:-1}})+
+    perso({th,kid:1,x:124,y:94,torso:-96,face:-1,hb:[92,114],hf:[95,113],fb:[148,95],ff:[149,98],bend:{hb:1,hf:1}}),
+  "L'assaut des remparts":th=>rempart()+tour(202,40,32)+
+    perso({th,x:118,y:108,torso:-105,face:-1,hb:[90,SOL],hf:[93,SOL],fb:[151,SOL],ff:[155,SOL]})+
+    perso({th,kid:1,x:170,y:112,torso:-118,face:-1,hb:[126,101],hf:[129,100],fb:[180,SOL],ff:[184,SOL],plume:1}),
+  "Le char d'Apollon":th=>soleil(36,34)+tapis(60,200)+
+    perso({th,x:160,y:116,torso:165,face:-1,hb:[132,80],hf:[133,84],fb:[140,SOL],ff:[146,SOL],bend:{fb:-1,ff:-1}})+
+    perso({th,kid:1,x:118,y:92,torso:205,face:1,hb:[132,80],hf:[131,84],fb:[136,113],ff:[139,114]}),
+  "La cloche de la chapelle":th=>lune(212,22)+cloche(120,40)+tapis(30,210)+
+    `<path d="M98,106 q-6,8 0,16 M122,106 q6,8 0,16" stroke="#efe9df" stroke-opacity=".45" stroke-width="2" fill="none"/>`+
+    perso({th,kid:1,x:122,y:132,torso:90,face:1,hb:[132,136],hf:[136,136],fb:[112,SOL],ff:[114,SOL],bend:{fb:-1,ff:-1},closed:1})+
+    perso({th,x:86,y:113,torso:150,face:1,hb:[107,122],hf:[110,121],fb:[64,137],ff:[68,137],bend:{fb:1,ff:1,hb:-1,hf:-1}})
+});
+
+const EPOQUES = [
+  {id:"rome", nom:"Rome", sous:"Légionnaires"},
+  {id:"grece", nom:"Grèce", sous:"Jeux d'Olympie"},
+  {id:"chevalier", nom:"Chevaliers", sous:"Château fort"},
+  {id:"napoleon", nom:"Napoléon", sous:"Grande Armée"},
+  {id:"chine", nom:"Chine", sous:"Empire du Milieu"},
+  {id:"melange", nom:"Mélange", sous:"Un peu de tout"}
+];
+
+/* ---------- Les épreuves ---------- */
+/* phase : "feu" (se défouler) ou "calme" (retour au calme) ; porte : true si papa porte l'enfant */
+const EXOS = [
+  // ROME
+  {t:"rome",ph:"feu",porte:false,titre:"Le char de course",
+   enfant:"Tu es le char ! Avance sur tes mains, papa tient les roues.",
+   parent:"La brouette : tiens-le par les cuisses (le plus facile) ou les genoux. Allez au bout du couloir et revenez. Recommencez jusqu'à la fin du chrono.",
+   secu:"S'il fatigue, remonte tes mains vers son ventre pour le soulager."},
+  {t:"rome",ph:"feu",porte:true,titre:"La catapulte",
+   enfant:"Trois, deux, un… la catapulte t'envoie jusqu'aux nuages !",
+   parent:"Mains sous les aisselles, soulève-le au-dessus de ta tête puis redescends doucement. Compte à rebours ensemble avant chaque lancer.",
+   secu:"On ne lâche jamais. Pas de vrai lancer, juste la montée."},
+  {t:"rome",ph:"feu",porte:false,titre:"La marche de la légion",
+   enfant:"Genoux très hauts ! On compte en latin : unus, duo, tres, quattuor !",
+   parent:"Marchez en rythme dans la pièce, genoux hauts, en comptant jusqu'à quattuor puis en recommençant. Changez de direction quand tu cries « Ad dextram ! » (à droite)."},
+  {t:"rome",ph:"feu",porte:false,titre:"La tortue romaine",
+   enfant:"À quatre pattes, tu es la tortue. Ne fais pas tomber le bouclier !",
+   parent:"Pose un coussin sur son dos. Il avance à quatre pattes sans le faire tomber. S'il tombe, on le remet et on repart. Fais-le aussi pour lui montrer."},
+  {t:"rome",ph:"calme",titre:"L'aigle de la légion",
+   enfant:"Ouvre tes grandes ailes en respirant… et replie-les en soufflant.",
+   parent:"Debout face à face. Bras qui montent lentement sur le côté en inspirant par le nez (4 temps), qui redescendent en soufflant par la bouche (4 temps). Cinq fois, de plus en plus lentement."},
+  {t:"rome",ph:"calme",titre:"La sentinelle endormie",
+   enfant:"Allongé sur le dos, ta peluche monte et descend sur ton ventre.",
+   parent:"Allongés côte à côte, une peluche sur le ventre. Respirez par le ventre pour la faire monter et descendre doucement. Parle de plus en plus bas."},
+  // GRÈCE
+  {t:"grece",ph:"feu",porte:false,titre:"Le saut d'Olympie",
+   enfant:"Pieds collés, saute par-dessus l'obstacle comme un champion !",
+   parent:"Pose un coussin au sol. Il saute pieds joints par-dessus, d'avant en arrière, puis sur le côté. Ajoute un 2e coussin s'il réussit facilement."},
+  {t:"grece",ph:"feu",porte:true,titre:"Pégase s'envole",
+   enfant:"Bras écartés, tu voles sur le cheval ailé !",
+   parent:"Allonge-toi sur le dos, genoux pliés. Il se couche à plat ventre sur tes tibias, tu lui tiens les mains. Monte et descends les jambes doucement, penche à droite et à gauche.",
+   secu:"Sur un tapis ou le lit. Garde toujours ses mains dans les tiennes."},
+  {t:"grece",ph:"feu",porte:false,titre:"Le lancer du disque",
+   enfant:"Vise le panier ! À chaque réussite, recule d'un grand pas.",
+   parent:"Une boule de chaussettes ou une peluche, un panier à linge. Il tourne sur lui-même puis lance. Recule d'un pas à chaque panier marqué."},
+  {t:"grece",ph:"feu",porte:false,titre:"La course du stade",
+   enfant:"Cours jusqu'au coussin, touche-le et reviens taper dans la main de papa !",
+   parent:"Deux coussins aux deux bouts du couloir. Il fait des allers-retours et te tape dans la main à chaque passage. Annonce le nombre de tours comme un héraut."},
+  {t:"grece",ph:"feu",porte:false,titre:"Hercule pousse le rocher",
+   enfant:"Papa est un rocher géant. Pousse de toutes tes forces !",
+   parent:"Assieds-toi par terre. Il pousse sur tes épaules ou tes mains. Résiste un peu, puis recule doucement pour qu'il gagne. 4 ou 5 manches avec une petite pause."},
+  {t:"grece",ph:"calme",titre:"La colonne du temple",
+   enfant:"Grandis jusqu'au plafond sur la pointe des pieds… puis touche tes orteils.",
+   parent:"Bras tendus vers le haut, sur la pointe des pieds en inspirant. Puis on se plie doucement vers les pieds en soufflant, genoux légèrement fléchis. Cinq fois, lentement."},
+  {t:"grece",ph:"calme",titre:"La statue d'Athéna",
+   enfant:"Tu es une statue sur un pied. Ne bouge pas, même si papa fait des grimaces !",
+   parent:"Équilibre sur un pied, bras écartés, une dizaine de secondes, puis l'autre pied. Fais des grimaces silencieuses pour le faire rire."},
+  // CHEVALIERS
+  {t:"chevalier",ph:"feu",porte:true,titre:"Le destrier",
+   enfant:"Monte sur ton cheval de bataille. Hue ! Au galop vers le château !",
+   parent:"À quatre pattes, il s'installe à califourchon sur ton dos. Pars au pas, puis au trot. Il dit « Hue ! » pour accélérer et « Ho ! » pour t'arrêter.",
+   secu:"Avance doucement et reste près du sol, sur un tapis."},
+  {t:"chevalier",ph:"feu",porte:false,titre:"Sous le pont-levis",
+   enfant:"Rampe sous le pont-levis… puis saute par-dessus les douves !",
+   parent:"Mets-toi à quatre pattes : il rampe sous ton ventre. Allonge ensuite les jambes au sol : il saute par-dessus. Enchaînez les tours."},
+  {t:"chevalier",ph:"feu",porte:false,titre:"La joute à genoux",
+   enfant:"Chevalier contre chevalier ! Touche l'épaule de papa avant qu'il touche la tienne.",
+   parent:"À genoux face à face. Chacun essaie de toucher l'épaule de l'autre du bout des doigts. Laisse-le gagner une fois sur deux et compte les points à voix haute."},
+  {t:"chevalier",ph:"calme",titre:"L'adoubement",
+   enfant:"Agenouille-toi, chevalier. Le roi pose l'épée sur tes épaules.",
+   parent:"Il se met en boule, genoux au sol et front par terre, bras devant. Touche ses épaules avec une épée imaginaire : « Je te fais chevalier de la nuit. » Il respire lentement dans cette position."},
+  {t:"chevalier",ph:"calme",titre:"Le gardien du donjon",
+   enfant:"Assis en tailleur, yeux fermés. Écoute bien : quels bruits entends-tu ?",
+   parent:"Assis en tailleur, yeux fermés, dos droit. Chacun cherche trois bruits dans la maison et les chuchote à la fin."},
+  // NAPOLÉON
+  {t:"napoleon",ph:"feu",porte:false,titre:"Le salut du grognard",
+   enfant:"Cache-toi derrière la muraille… puis lève-toi et salue l'Empereur !",
+   parent:"Ce sont des squats : il s'accroupit derrière le canapé puis se relève d'un coup pour faire le salut militaire. Fais-les avec lui, 10 de suite, puis une pause."},
+  {t:"napoleon",ph:"feu",porte:false,titre:"La charge de cavalerie",
+   enfant:"Cours sur place le plus vite possible… et quand papa crie « Halte ! », statue !",
+   parent:"Il court sur place en levant les genoux. Crie « Halte ! » au hasard : il se fige. « En avant ! » : il repart. Varie les durées pour le surprendre."},
+  {t:"napoleon",ph:"feu",porte:false,titre:"Le boulet de canon",
+   enfant:"Roule-toi en boule et roule comme un boulet sur le champ de bataille !",
+   parent:"Sur le lit ou un tapis : roulades sur le côté, bras le long du corps ou serrés contre la poitrine, d'un bout à l'autre et retour."},
+  {t:"napoleon",ph:"feu",porte:true,titre:"Le pont d'Arcole",
+   enfant:"Raide comme une planche, papa te fait traverser le pont !",
+   parent:"Il se met tout raide. Porte-le à l'horizontale, une main sous la poitrine et une sous les cuisses, et traverse la pièce comme un pont. Il fait « Vive l'Empereur ! » à l'arrivée.",
+   secu:"Reste au-dessus du lit ou du tapis, et tiens-le bien contre toi."},
+  {t:"napoleon",ph:"calme",titre:"Le bivouac",
+   enfant:"Allongés sous les étoiles du camp, on compte les étoiles en respirant.",
+   parent:"Allongés sur le dos. Inspirez en comptant jusqu'à 4, soufflez en comptant jusqu'à 4. À chaque souffle, il « allume » une étoile au plafond avec le doigt."},
+  {t:"napoleon",ph:"calme",titre:"L'Empereur sur son trône",
+   enfant:"Assis bien droit sur ton trône, salue doucement ton armée à droite et à gauche.",
+   parent:"Assis sur une chaise ou au bord du lit. Tourner lentement la tête à droite, à gauche, rouler les épaules en arrière, puis bâiller bien fort comme un empereur fatigué."},
+  // ===== YOGA EN FAMILLE & APAISEMENT =====
+  {t:"rome",ph:"feu",k:"yoga",titre:"L'aqueduc à deux étages",
+   enfant:"Papa fait le grand pont, toi le petit pont dessous. Fesses vers le ciel !",
+   parent:"Chien tête en bas : mains et pieds au sol, fesses vers le plafond. Il se place dessous dans la même posture. Tenez 5 respirations, relâchez à genoux, recommencez. Variante : il passe à quatre pattes sous ton pont et revient.",
+   pq:"Étire tout l'arrière du corps et renforce les bras. Être l'un sous l'autre crée de la complicité."},
+  {t:"rome",ph:"calme",k:"reflexe",titre:"Le lézard du Forum",
+   enfant:"Tu es un lézard au soleil. Regarde ta main qui monte, ton genou la suit.",
+   parent:"Allongés sur le ventre, joue au sol. Il tourne la tête d'un côté, fait glisser vers le haut le bras et la jambe de ce côté, et regarde sa main. Puis il tourne la tête de l'autre côté et change. Très lentement, 5 fois de chaque côté.",
+   pq:"Inspiré des mouvements de psychomotricité liés au réflexe tonique asymétrique du cou (RTAC), qui joue sur la coordination œil-main."},
+  {t:"rome",ph:"calme",k:"reflexe",titre:"La toge de César",
+   enfant:"On t'enroule dans la toge de César. Le rouleau passe pour bien la lisser.",
+   parent:"Enroule-le dans un plaid jusqu'aux épaules. Passe tes avant-bras dessus comme un rouleau à pâtisserie, des pieds aux épaules, en appuyant doucement. Demande-lui : plus fort ou plus doux ?",
+   secu:"La tête et le cou restent toujours libres. S'il dit stop, on déroule tout de suite.",
+   pq:"La pression profonde et enveloppante envoie au corps un signal de sécurité : le cœur ralentit, les muscles se relâchent."},
+  {t:"grece",ph:"feu",k:"yoga",titre:"Le bateau d'Ulysse",
+   enfant:"Pieds contre pieds, levez les jambes ensemble : le bateau d'Ulysse prend la mer !",
+   parent:"Assis face à face, genoux pliés, plantes de pieds collées. Penchez-vous un peu en arrière, mains derrière les genoux, et levez les jambes ensemble pour faire un V. Tenez 5 secondes, posez, recommencez. Criez « Ohé ! » à chaque vague.",
+   pq:"Fait travailler les abdominaux, et il faut s'ajuster à l'autre pour garder l'équilibre."},
+  {t:"grece",ph:"calme",k:"yoga",titre:"L'olivier à deux troncs",
+   enfant:"Collés l'un contre l'autre, on devient un seul olivier. Les branches bougent avec le vent.",
+   parent:"Debout côte à côte, chacun passe un bras autour de la taille de l'autre. Le pied extérieur se pose contre la cheville ou le mollet de la jambe d'appui, le bras libre monte comme une branche. 5 respirations, puis on change de côté.",
+   pq:"L'équilibre demande de se concentrer et de respirer calmement. S'appuyer sur papa aide à se sentir stable."},
+  {t:"grece",ph:"calme",k:"reflexe",titre:"L'étoile d'Uranie",
+   enfant:"Petite boule toute serrée… et pouf ! Tu t'ouvres en grande étoile en respirant.",
+   parent:"Assis, il se met en boule, bras et jambes croisés, menton rentré, en soufflant. Puis il s'ouvre lentement en étoile, bras et jambes écartés, tête vers le ciel, en inspirant. Il recroise avec l'autre bras dessus. 6 fois, de plus en plus lentement.",
+   pq:"Le passage boule-étoile s'inspire des exercices liés au réflexe de Moro (le sursaut), impliqué dans les réactions de surprise et d'alerte."},
+  {t:"chevalier",ph:"feu",k:"yoga",titre:"Les tours jumelles",
+   enfant:"Dos contre dos, coudes accrochés, montez ensemble comme les deux tours du château !",
+   parent:"Assis dos à dos, coudes crochetés. Poussez l'un contre l'autre pour vous lever ensemble sans les mains, puis redescendez doucement. Plie bien les genoux pour être à sa hauteur.",
+   pq:"Il faut pousser au même rythme : c'est un jeu de coopération et de force des jambes."},
+  {t:"chevalier",ph:"feu",k:"reflexe",titre:"Le faucon du château",
+   enfant:"En boule comme un bouclier… puis sur le ventre, tu t'envoles comme un faucon !",
+   parent:"Sur le dos, il se met en boule, menton contre la poitrine, et tient 5 secondes. Puis sur le ventre : bras, tête et jambes décollés du sol comme un faucon qui vole, 5 secondes. Alterne 4 fois, et fais-le avec lui.",
+   pq:"Ces deux positions s'inspirent du travail sur le réflexe tonique labyrinthique (RTL), qui influence la posture et le tonus."},
+  {t:"chevalier",ph:"calme",k:"reflexe",titre:"Le dragon se réveille",
+   enfant:"Le dragon fait le dos rond et souffle fort… puis le dos creux et regarde la lune.",
+   parent:"À quatre pattes. Il souffle en faisant le dos rond, tête rentrée. Puis il inspire en creusant le dos, tête vers le haut. Enfin il recule les fesses vers les talons et revient. 6 fois, lentement, en suivant ta voix.",
+   pq:"Le dos rond, dos creux et le balancement à quatre pattes s'inspirent des exercices liés au réflexe tonique symétrique du cou (RTSC), qui joue sur la posture assise."},
+  {t:"napoleon",ph:"feu",k:"reflexe",titre:"La marche croisée de la Garde",
+   enfant:"Genou droit, main gauche ! Genou gauche, main droite ! Au rythme du tambour.",
+   parent:"Sur place, chaque genou monte toucher la main opposée. Commence lentement en disant « gauche, droite », accélère au rythme du tambour (tape dans tes mains), puis ralentis à la fin.",
+   pq:"Croiser la ligne du milieu du corps fait travailler les deux côtés ensemble : c'est un classique de la coordination."},
+  {t:"napoleon",ph:"calme",k:"reflexe",titre:"La neige du Grand-Saint-Bernard",
+   enfant:"Allongé dans la neige des Alpes, fais un ange : bras et jambes glissent très lentement.",
+   parent:"Sur le dos, bras le long du corps, jambes serrées. Il fait glisser lentement bras et jambes vers l'extérieur, puis les ramène. Ensuite seulement les bras, seulement les jambes, puis bras et jambe d'un même côté.",
+   pq:"Mouvement lent et symétrique utilisé en psychomotricité (réflexe spinal de Galant, coordination). Il aide aussi à relâcher le corps sur le sol."},
+  {t:"napoleon",ph:"calme",k:"reflexe",titre:"La frégate de l'Empereur",
+   enfant:"Assis contre papa, la frégate se balance sur les vagues… de plus en plus doucement.",
+   parent:"Assieds-toi jambes écartées, il s'assoit devant toi, dos contre ton ventre. Entoure-le de tes bras et berce-le d'avant en arrière, puis de gauche à droite, en ralentissant peu à peu. Respire lentement et fort : il se cale sur ta respiration.",
+   pq:"Le bercement lent calme l'oreille interne, et respirer contre papa aide son corps à ralentir au même rythme (co-régulation)."},
+  {t:"napoleon",ph:"calme",k:"reflexe",titre:"La carte de campagne",
+   enfant:"Sur ton dos, papa dessine la carte : rivières, montagnes, pluie et soleil.",
+   parent:"Allongé sur le ventre. Dessine sur son dos avec tes doigts : rivière (ligne qui serpente), montagnes (zigzag), pluie (doigts qui tapotent), soleil (paume qui tourne). Termine par les deux mains à plat, immobiles, 3 respirations.",
+   pq:"Le toucher appuyé et prévisible apaise. Les mains posées sans bouger à la fin donnent un signal clair de calme."},
+  // ===== CHINE IMPÉRIALE =====
+  {t:"chine",ph:"feu",porte:true,titre:"Le palanquin de l'Empereur",
+   enfant:"Assieds-toi sur le palanquin : l'Empereur visite son palais !",
+   parent:"Croise tes avant-bras devant toi, il s'assoit dessus et se tient à ton cou. Promène-le de pièce en pièce. À chaque porte, il annonce « Place à l'Empereur ! » et compte les pas en chinois : yī, èr, sān, sì.",
+   secu:"Garde-le contre ta poitrine, dos droit, et plie les genoux pour le soulever."},
+  {t:"chine",ph:"feu",titre:"La Grande Muraille",
+   enfant:"Papa est la Grande Muraille. Saute par-dessus, rampe dessous, et fais ta ronde de sentinelle !",
+   parent:"À quatre pattes, ou en planche pour corser. Il enjambe ton dos, rampe sous ton ventre, puis fait le tour de toi en courant. Enchaînez les tours jusqu'à la fin du chrono."},
+  {t:"chine",ph:"feu",titre:"La danse du dragon",
+   enfant:"Tiens bien les hanches de papa : le dragon du Nouvel An danse dans la rue !",
+   parent:"Tu es la tête du dragon, il est la queue, mains sur tes hanches. Serpentez en zigzag, montez sur la pointe des pieds, descendez accroupis, accélérez, ralentissez, sans jamais vous lâcher."},
+  {t:"chine",ph:"feu",porte:true,titre:"Le cerf-volant",
+   enfant:"Bras écartés, tu es le cerf-volant ! Le vent te fait monter et descendre.",
+   parent:"Tiens-le à l'horizontale, une main sous la poitrine, une sous les cuisses. Fais-le voler en vagues et tourne doucement sur toi-même. Le cerf-volant a été inventé en Chine il y a plus de 2 000 ans.",
+   secu:"Au-dessus du lit ou d'un tapis, jamais plus haut que tes épaules."},
+  {t:"chine",ph:"feu",k:"yoga",titre:"Le tigre bondit",
+   enfant:"Griffes sorties, trois pas de tigre… et hop, tu bondis ! Raaah !",
+   parent:"À quatre pattes, mains en griffes. Trois pas lents de tigre, puis un bond vers l'avant en rugissant. Fais-le avec lui.",
+   pq:"Le tigre est le premier des cinq animaux du médecin Hua Tuo, une gymnastique chinoise vieille de 1 800 ans. Rugir fort libère l'énergie de la journée."},
+  {t:"chine",ph:"feu",titre:"Le singe malicieux",
+   enfant:"Petit singe malin : saute de côté, gratte-toi la tête… et cueille les pêches tout en haut !",
+   parent:"Accroupis tous les deux. Petits sauts de côté en se grattant la tête et les aisselles, puis on se dresse sur la pointe des pieds pour cueillir une pêche imaginaire. Le Roi des singes, Sun Wukong, est le héros d'une grande légende chinoise."},
+  {t:"chine",ph:"calme",k:"yoga",titre:"La grue sur une patte",
+   enfant:"Tu es la grue au bord du lac. Une patte, les ailes s'ouvrent… et se ferment.",
+   parent:"Face à face, sur un pied, l'autre genou levé. Les bras s'ouvrent lentement en inspirant, se referment en soufflant. 5 fois, puis changez de pied.",
+   pq:"L'équilibre lent oblige à se concentrer sur sa respiration. La grue est un des cinq animaux de Hua Tuo."},
+  {t:"chine",ph:"calme",k:"reflexe",titre:"Le guerrier de terre cuite",
+   enfant:"Statue de terre cuite : tout raide, on ne bouge plus… puis tu deviens une poupée de chiffon !",
+   parent:"Debout, tout le corps serré : poings fermés, ventre dur, visage sérieux, 5 secondes. Souffle doucement sur son visage : la statue ne bouge pas. Puis « Chiffon ! » : tout se relâche, bras ballants, on se secoue. 3 fois.",
+   pq:"Contracter fort puis relâcher d'un coup aide le corps à sentir la différence entre tension et détente."},
+  {t:"chine",ph:"calme",k:"reflexe",titre:"Le pinceau du calligraphe",
+   enfant:"Papa trace un caractère chinois sur ton dos avec son pinceau. Devine lequel !",
+   parent:"Allongé sur le ventre. Trace lentement avec un doigt un grand caractère : 月 (lune, comme un petit escalier dans une porte), 山 (montagne, trois pointes), 人 (personne, deux jambes). Il devine. Termine par les deux mains posées à plat, immobiles.",
+   pq:"Le toucher lent et appuyé apaise, et deviner demande de porter attention à ses sensations."},
+  {t:"chine",ph:"calme",k:"reflexe",titre:"L'ours qui se balance",
+   enfant:"Gros ours tout doux : tiens tes genoux et balance-toi… de plus en plus lentement.",
+   parent:"Assis en tailleur, mains sur les genoux. Balancez-vous d'avant en arrière, puis de droite à gauche, puis en rond. Ralentissez peu à peu jusqu'à l'arrêt, yeux fermés.",
+   pq:"Le balancement lent stimule l'oreille interne, ce qui calme. L'ours est aussi un des cinq animaux de Hua Tuo."},
+  {t:"chine",ph:"calme",k:"yoga",titre:"La lanterne qui s'allume",
+   enfant:"Ta lanterne est entre tes mains. Inspire pour la gonfler, souffle pour l'envoyer vers la lune.",
+   parent:"Assis face à face, mains en boule devant le ventre. Inspirez par le nez en écartant les mains : la lanterne gonfle. Soufflez très lentement par la bouche en levant les mains : elle monte vers la lune. 5 lanternes chacun.",
+   pq:"Souffler plus longtemps qu'on inspire active le frein naturel du système nerveux et ralentit le cœur."},
+  {t:"chine",ph:"calme",k:"reflexe",titre:"La barque sur le fleuve Jaune",
+   enfant:"Assis dans la barque contre papa, on rame doucement sur le fleuve Jaune.",
+   parent:"Assieds-toi derrière lui, jambes de chaque côté. Entoure-le de tes bras et ramez ensemble avec des rames imaginaires, d'avant en arrière, de plus en plus lentement, en respirant fort et calmement.",
+   pq:"Le bercement contre papa et sa respiration lente aident son corps à ralentir au même rythme (co-régulation)."}
+,
+  {t:"chine",ph:"calme",k:"yoga",titre:"La porte de la Cité interdite",
+   enfant:"Dos à dos, penche-toi tout en bas et fais coucou à papa entre tes jambes !",
+   parent:"Debout dos à dos, pieds écartés, un petit pas d'écart. Penchez-vous en avant, jambes un peu pliées, et attrapez-vous les mains (ou les poignets) entre vos jambes. Restez 3 à 5 respirations, tête relâchée, en vous regardant à l'envers. Remontez doucement en enroulant le dos.",
+   pq:"La flexion avant étire l'arrière des jambes et du dos, et la tête en bas apaise. Se tenir les mains rend la posture rassurante."},
+  {t:"rome",ph:"feu",k:"yoga",porte:true,titre:"Le pont de César",
+   enfant:"Mains sur les genoux de papa, corps tout droit : tu es le pont que César construit !",
+   parent:"Allonge-toi sur le dos, genoux pliés, pieds au sol. Il pose les mains sur tes genoux, en planche, et tu tiens ses chevilles, bras tendus vers le haut. Tenez 5 à 10 secondes, il redescend, recommencez 3 fois.",
+   secu:"Sur un tapis. Ses épaules restent bien au-dessus de ses mains, et tu le reposes doucement pieds en premier.",
+   pq:"La planche renforce tout le corps, et réussir une posture à deux donne confiance."},
+  {t:"chevalier",ph:"feu",k:"yoga",titre:"L'assaut des remparts",
+   enfant:"Papa est le rempart. Pose tes mains dessus et pousse les fesses vers le ciel !",
+   parent:"Mets-toi en planche, bras tendus, corps bien droit (ou sur les genoux pour commencer). Il se place derrière tes pieds, pose les mains sur le bas de ton dos et pousse les fesses vers le haut en chien tête en bas, pieds au sol. 3 à 5 respirations, puis repos.",
+   secu:"Il s'appuie avec les mains seulement, jamais avec les genoux sur ton dos.",
+   pq:"Renforce les bras et le gainage de chacun, et oblige à s'ajuster l'un à l'autre."},
+  {t:"grece",ph:"feu",k:"yoga",porte:true,titre:"Le char d'Apollon",
+   enfant:"Debout sur les genoux de papa, tiens les rênes et penche-toi en arrière : le char du Soleil s'envole !",
+   parent:"Pieds écartés, plie les genoux comme assis sur une chaise invisible. Tenez-vous par les poignets. Il monte un pied puis l'autre sur le haut de tes cuisses, près des genoux, et se penche en arrière bras tendus, pendant que tu te penches aussi en arrière pour l'équilibrer. 3 respirations, puis il redescend.",
+   secu:"Tiens-le par les poignets, pas par les doigts. Sur un tapis, et aide-le toujours à descendre.",
+   pq:"Un vrai jeu de contrepoids : chacun doit faire confiance à l'autre pour garder l'équilibre."},
+  {t:"chevalier",ph:"calme",k:"reflexe",titre:"La cloche de la chapelle",
+   enfant:"Allongé, genoux pliés : papa fait sonner la cloche tout doucement… ding… dong…",
+   parent:"Il s'allonge sur le dos, jambes fléchies, pieds au sol. Pose tes mains sur ses genoux et accompagne un balancement lent et régulier de ses jambes, de haut en bas, sans jamais forcer. Dis « ding… dong… » au rythme. Idéal en dernière épreuve.",
+   pq:"Inspiré d'un exercice de psychomotricité autour du réflexe de Galant, qui participe aux mouvements du tronc et du bassin. Il se pratique 3 à 5 minutes par jour pendant quelques semaines."}
+
+];
+const TYPES=[{id:"jeu",nom:"Jeux d'époque"},{id:"yoga",nom:"Yoga en famille"},{id:"reflexe",nom:"Réflexes & apaisement"}];
+const cat=x=>x.k||"jeu";
+const tagHTML=x=>x.k==="yoga"?'<span class="tag yoga">yoga</span>':x.k==="reflexe"?'<span class="tag reflexe">apaisement</span>':"";
+const porteHTML=x=>x.porte?'<span class="porte">porté</span>':"";
+const EP_NOM=Object.fromEntries(EPOQUES.map(e=>[e.id,e.nom]));
+const BY=Object.fromEntries(EXOS.map(x=>[x.titre,x]));
+
+/* ---------- Matériel par épreuve ---------- */
+const MAT={
+  "Le char de course":"Un couloir","La tortue romaine":"Un coussin","La sentinelle endormie":"Une peluche, un tapis",
+  "Le saut d'Olympie":"Un ou deux coussins","Pégase s'envole":"Un tapis ou le lit","Le lancer du disque":"Des chaussettes en boule, un panier à linge",
+  "La course du stade":"Deux coussins, un couloir","Le destrier":"Un tapis","Le salut du grognard":"Le canapé",
+  "Le boulet de canon":"Un tapis ou le lit","Le pont d'Arcole":"Un tapis ou le lit","L'Empereur sur son trône":"Une chaise ou le bord du lit",
+  "L'aqueduc à deux étages":"Un tapis","Le lézard du Forum":"Un tapis","La toge de César":"Un plaid","Le faucon du château":"Un tapis",
+  "Le dragon se réveille":"Un tapis","La neige du Grand-Saint-Bernard":"Un tapis","Le cerf-volant":"Un tapis ou le lit",
+  "Le pont de César":"Un tapis","L'assaut des remparts":"Un tapis","Le char d'Apollon":"Un tapis","La cloche de la chapelle":"Un tapis"
+};
+const mat=x=>MAT[x.titre]||"Rien";
+/* Découpe la consigne de papa en étapes (une phrase = une étape) */
+const etapes=t=>t.split(/(?<=[.!?…])\s+(?=[A-ZÀÂÉÈÊÎÔÛÇ«0-9])/).map(s=>s.trim()).filter(Boolean);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>s<60?`${s} s`:(s%60?`${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")}`:`${s/60} min`);
+
+const IC_SECU=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5.5-3.6 9.4-8 11-4.4-1.6-8-5.5-8-11V5z" fill="none" stroke="#f08a7a" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="#f08a7a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const IC_PQ=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z" fill="none" stroke="var(--jade)" stroke-width="2"/><path d="M5 19l8-8" stroke="var(--jade)" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+function guideHTML(x,sec,titreId){
+  const faits=[
+    sec?["Durée",fmt(sec)]:null,
+    ["Moment",x.ph==="feu"?"Se défouler":"S'apaiser"],
+    ["Matériel",mat(x)],
+    ["Porté",x.porte?"Oui, papa porte":"Non"]
+  ].filter(Boolean);
+  return `<h2${titreId?` id="${titreId}"`:""}>Pour papa</h2>
+    <div class="faits">${faits.map(([k,v])=>`<div class="fait"><small>${k}</small><span>${esc(v)}</span></div>`).join("")}</div>
+    <div><h3 style="margin-bottom:10px">Comment faire</h3><ol class="etapes">${etapes(x.parent).map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol></div>
+    ${x.secu?`<div class="encart secu">${IC_SECU}<div><b>Sécurité</b>${esc(x.secu)}</div></div>`:""}
+    ${x.pq?`<div class="encart pq">${IC_PQ}<div><b>Pourquoi ça aide</b>${esc(x.pq)}</div></div>`:""}`;
+}
+function tagsHTML(x,big){
+  return `<span class="tag ${x.ph}">${x.ph==="feu"?"Bataille":"Repos du guerrier"}</span><span class="tag ep">${EP_NOM[x.t]}</span>${x.k?`<span class="tag ${x.k}">${x.k==="yoga"?"Yoga en famille":"Apaisement"}</span>`:""}${porteHTML(x)}`;
+}
+
+/* ---------- Utilitaires ---------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){try{const v=localStorage.getItem("eds_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("eds_"+k,JSON.stringify(v))}catch(e){}}
+};
+function romain(n){const t=[[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let s="";for(const [v,r] of t){while(n>=v){s+=r;n-=v}}return s}
+function melange(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const propre=l=>(Array.isArray(l)?l:[]).filter(p=>p&&BY[p.titre]).map(p=>({titre:p.titre,sec:Math.max(15,Math.min(300,+p.sec||60))}));
+
+/* ---------- État ---------- */
+try{localStorage.removeItem("eds_victoires")}catch(e){}
+let epoque = store.get("epoque","rome");
+let minutes = store.get("minutes",10);
+let types = store.get("types",["jeu","yoga","reflexe"]).filter(t=>TYPES.some(T=>T.id===t));
+if(!types.length) types=["jeu","yoga","reflexe"];
+let mode = store.get("mode","auto")==="perso"?"perso":"auto";
+let prog = propre(store.get("perso",[]));
+let progs = (store.get("programmes",[])||[]).filter(p=>p&&p.nom).map(p=>({nom:String(p.nom),items:propre(p.items)}));
+const F = Object.assign({q:"",ph:"tous",ep:"tous",ty:"tous",sansPorte:false}, store.get("filtres",{}));
+let autoMission = [];  // [{x,sec}] tirée au sort
+let mission = [];      // [{x,sec}] jouée
+let secParEpreuve = 60;
+let idx = 0, reste = 0, timer = null, enPause = false, finSonnee = false, wake = null;
+const savePerso=()=>store.set("perso",prog);
+
+/* ---------- Écran du camp ---------- */
+$("nom").value = store.get("nom","");
+$("nom").addEventListener("input",e=>store.set("nom",e.target.value.trim()));
+
+$("epoques").innerHTML = EPOQUES.map(e=>`
+  <label class="epoque"><input type="radio" name="epoque" id="ep-${e.id}" value="${e.id}" ${e.id===epoque?"checked":""}>
+  <span>${ICON[e.id]}${e.nom}<small>${e.sous}</small></span></label>`).join("");
+$("epoques").addEventListener("change",e=>{epoque=e.target.value;store.set("epoque",epoque);composer()});
+
+$("types").innerHTML = TYPES.map(t=>`<label class="type"><input type="checkbox" id="ty-${t.id}" value="${t.id}" ${types.includes(t.id)?"checked":""}><span>${t.nom}</span></label>`).join("");
+$("types").addEventListener("change",e=>{
+  const coches=[...document.querySelectorAll('#types input:checked')].map(i=>i.value);
+  if(!coches.length){e.target.checked=true;return}
+  types=coches; store.set("types",types); composer();
+});
+
+$("duree").value = minutes;
+$("duree").addEventListener("input",e=>{minutes=+e.target.value;store.set("minutes",minutes);composer()});
+
+/* ----- Mode ----- */
+function setMode(m){
+  mode=m; store.set("mode",m);
+  $("modeAuto").setAttribute("aria-selected",m==="auto"); $("modePerso").setAttribute("aria-selected",m==="perso");
+  $("panAuto").hidden = m!=="auto"; $("panPerso").hidden = m!=="perso";
+  majGo();
+}
+$("modeAuto").addEventListener("click",()=>setMode("auto"));
+$("modePerso").addEventListener("click",()=>setMode("perso"));
+
+/* ----- Tirage au sort ----- */
+function composer(){
+  const total = minutes*60;
+  const n = Math.max(3, Math.min(12, Math.round(total/70)));
+  const nCalme = Math.max(1, Math.min(4, Math.round(n*0.35)));
+  const nFeu = n - nCalme;
+  secParEpreuve = Math.max(20, Math.round(total/n/5)*5);
+  const theme = x => epoque==="melange" || x.t===epoque;
+  const ordre = l => melange(l.filter(theme)).concat(melange(l.filter(x=>!theme(x))));
+  const tourne = (listes,k,out) => { let i=0; while(out.length<k && listes.some(l=>l.length)){const l=listes[i%listes.length]; if(l.length) out.push(l.shift()); i++;} };
+  const pioche = (ph,k) => {
+    const out=[], cs=melange(types);
+    tourne(cs.map(c=>melange(EXOS.filter(x=>x.ph===ph && cat(x)===c && theme(x)))),k,out);
+    tourne(cs.map(c=>melange(EXOS.filter(x=>x.ph===ph && cat(x)===c && !theme(x)))),k,out);
+    if(out.length<k) out.push(...ordre(EXOS.filter(x=>x.ph===ph && !out.includes(x))).slice(0,k-out.length));
+    return out;
+  };
+  autoMission = pioche("feu",nFeu).concat(pioche("calme",nCalme)).map(x=>({x,sec:secParEpreuve}));
+  $("dureeVal").textContent = minutes+" min";
+  $("split").textContent = `${nFeu} épreuves de bataille puis ${nCalme} de repos du guerrier, environ ${secParEpreuve} secondes chacune.`;
+  const ligne = (m,i)=>`<li><button class="ligne" data-voir="${esc(m.x.titre)}"><span class="rn">${romain(i+1)}</span><span class="vign" aria-hidden="true">${illustration(m.x)}</span><span class="titre-l">${m.x.titre}${porteHTML(m.x)}${tagHTML(m.x)}</span><span class="voir">Fiche</span></button></li>`;
+  $("plan").innerHTML = `
+    <div class="plan-col feu"><h3>La bataille</h3><ol>${autoMission.filter(m=>m.x.ph==="feu").map((m,i)=>ligne(m,i)).join("")}</ol></div>
+    <div class="plan-col calme"><h3>Le repos du guerrier</h3><ol>${autoMission.filter(m=>m.x.ph==="calme").map((m,i)=>ligne(m,i+nFeu)).join("")}</ol></div>`;
+  majGo();
+}
+$("reroll").addEventListener("click",composer);
+$("copier").addEventListener("click",()=>{
+  prog = autoMission.map(m=>({titre:m.x.titre,sec:m.sec})); savePerso();
+  renderPerso(); renderCat(); setMode("perso");
+  $("panPerso").scrollIntoView({behavior:reduit?"auto":"smooth",block:"start"});
+});
+$("plan").addEventListener("click",e=>{const b=e.target.closest("[data-voir]"); if(b) ouvrirFiche(b.dataset.voir)});
+
+/* ----- Mon programme ----- */
+const totalPerso=()=>prog.reduce((s,p)=>s+p.sec,0);
+function renderPerso(){
+  const n=prog.length, tot=totalPerso();
+  const nF=prog.filter(p=>BY[p.titre].ph==="feu").length;
+  $("resume").innerHTML = n ? `<span><b>${n}</b> épreuve${n>1?"s":""}</span><span><b>${fmt(tot)}</b> au total</span><span class="compte">${nF} de bataille · ${n-nF} de repos</span>` : "";
+  $("progVide").hidden = !!n; $("vider").hidden = !n; $("toutes").hidden = !n;
+  $("prog").innerHTML = prog.map((p,i)=>{const x=BY[p.titre];return `
+    <li class="${x.ph}">
+      <span class="rn">${romain(i+1)}</span>
+      <span class="vign" aria-hidden="true">${illustration(x)}</span>
+      <span class="ti"><button data-voir="${esc(x.titre)}">${x.titre}</button>${porteHTML(x)}${tagHTML(x)}</span>
+      <span class="du"><button data-moins="${i}" aria-label="Raccourcir ${esc(x.titre)}">−</button><output aria-live="polite">${fmt(p.sec)}</output><button data-plus="${i}" aria-label="Allonger ${esc(x.titre)}">+</button></span>
+      <span class="ac">
+        <button data-haut="${i}" ${i===0?"disabled":""} aria-label="Monter ${esc(x.titre)}">▲</button>
+        <button data-bas="${i}" ${i===n-1?"disabled":""} aria-label="Descendre ${esc(x.titre)}">▼</button>
+        <button data-retire="${i}" aria-label="Retirer ${esc(x.titre)}">✕</button>
+      </span>
+    </li>`}).join("");
+  const ast=$("astuce");
+  if(n && BY[prog[n-1].titre].ph==="feu"){ast.textContent="Astuce : termine par une épreuve de repos du guerrier pour aider au coucher.";ast.hidden=false}
+  else if(n && nF===n){ast.textContent="Astuce : ajoute au moins une épreuve de repos à la fin pour faire redescendre l'énergie.";ast.hidden=false}
+  else ast.hidden=true;
+  majGo();
+}
+$("prog").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const d=b.dataset, i=+(d.moins??d.plus??d.haut??d.bas??d.retire);
+  if(d.voir){ouvrirFiche(d.voir);return}
+  if(d.moins!==undefined) prog[i].sec=Math.max(15,prog[i].sec-15);
+  else if(d.plus!==undefined) prog[i].sec=Math.min(300,prog[i].sec+15);
+  else if(d.haut!==undefined && i>0) [prog[i-1],prog[i]]=[prog[i],prog[i-1]];
+  else if(d.bas!==undefined && i<prog.length-1) [prog[i+1],prog[i]]=[prog[i],prog[i+1]];
+  else if(d.retire!==undefined) prog.splice(i,1);
+  else return;
+  savePerso(); renderPerso(); renderCat();
+  const sel = d.haut!==undefined?`[data-haut="${i-1}"]`:d.bas!==undefined?`[data-bas="${i+1}"]`:d.moins!==undefined?`[data-moins="${i}"]`:d.plus!==undefined?`[data-plus="${i}"]`:null;
+  const nb = sel && $("prog").querySelector(sel); if(nb && !nb.disabled) nb.focus();
+});
+$("toutes").addEventListener("click",e=>{const b=e.target.closest("[data-toutes]"); if(!b) return; prog.forEach(p=>p.sec=+b.dataset.toutes); savePerso(); renderPerso()});
+let viderArme=false;
+$("vider").addEventListener("click",()=>{
+  if(!viderArme){viderArme=true;$("vider").textContent="Confirmer : tout retirer ?";setTimeout(()=>{viderArme=false;$("vider").textContent="Tout retirer"},4000);return}
+  viderArme=false;$("vider").textContent="Tout retirer"; prog=[]; savePerso(); renderPerso(); renderCat();
+});
+function basculer(titre){
+  const i=prog.findIndex(p=>p.titre===titre);
+  if(i>=0) prog.splice(i,1); else prog.push({titre,sec:60});
+  savePerso(); renderPerso(); renderCat();
+}
+
+/* ----- Programmes enregistrés ----- */
+function renderSaves(){
+  $("saves").innerHTML = progs.map((p,i)=>`<li><div><b>${esc(p.nom)}</b><small>${p.items.length} épreuve${p.items.length>1?"s":""} · ${fmt(p.items.reduce((s,q)=>s+q.sec,0))}</small></div>
+    <button class="btn-petit" data-charge="${i}">Charger</button><button class="btn-petit" data-suppr="${i}">Supprimer</button></li>`).join("");
+}
+$("saveForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nom=$("saveNom").value.trim();
+  if(!prog.length){$("saveMsg").textContent="Ajoute d'abord des épreuves au programme.";return}
+  if(!nom){$("saveMsg").textContent="Donne un nom au programme pour l'enregistrer.";$("saveNom").focus();return}
+  const i=progs.findIndex(p=>p.nom.toLowerCase()===nom.toLowerCase());
+  const item={nom,items:prog.map(p=>({...p}))};
+  if(i>=0) progs[i]=item; else progs.push(item);
+  store.set("programmes",progs); renderSaves();
+  $("saveMsg").textContent = i>=0?`« ${nom} » mis à jour.`:`« ${nom} » enregistré.`; $("saveNom").value="";
+});
+$("saves").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.charge!==undefined){const p=progs[+b.dataset.charge]; prog=p.items.map(q=>({...q})); savePerso(); renderPerso(); renderCat(); $("saveMsg").textContent=`« ${p.nom} » chargé.`}
+  if(b.dataset.suppr!==undefined){
+    if(b.dataset.arme!=="1"){b.dataset.arme="1";b.textContent="Confirmer ?";setTimeout(()=>{if(b.isConnected){b.dataset.arme="";b.textContent="Supprimer"}},4000);return}
+    const p=progs.splice(+b.dataset.suppr,1)[0]; store.set("programmes",progs); renderSaves(); $("saveMsg").textContent=`« ${p.nom} » supprimé.`;
+  }
+});
+
+/* ----- Catalogue ----- */
+const chipsHTML=(name,opts,val)=>opts.map(([v,l])=>`<label class="chip"><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${v===val?"checked":""}><span>${l}</span></label>`).join("");
+$("fPh").innerHTML=chipsHTML("fph",[["tous","Tous"],["feu","Bataille"],["calme","Repos du guerrier"]],F.ph);
+$("fEp").innerHTML=chipsHTML("fep",[["tous","Toutes"],...EPOQUES.filter(e=>e.id!=="melange").map(e=>[e.id,e.nom])],F.ep);
+$("fTy").innerHTML=chipsHTML("fty",[["tous","Tous"],...TYPES.map(t=>[t.id,t.nom])],F.ty);
+$("fSansPorte").checked=!!F.sansPorte; $("q").value=F.q||"";
+const majF=()=>{store.set("filtres",F);renderCat()};
+$("fPh").addEventListener("change",e=>{F.ph=e.target.value;majF()});
+$("fEp").addEventListener("change",e=>{F.ep=e.target.value;majF()});
+$("fTy").addEventListener("change",e=>{F.ty=e.target.value;majF()});
+$("fSansPorte").addEventListener("change",e=>{F.sansPorte=e.target.checked;majF()});
+$("q").addEventListener("input",e=>{F.q=e.target.value;majF()});
+const sansAccent=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const ORDRE_EP=Object.fromEntries(EPOQUES.map((e,i)=>[e.id,i]));
+const CATALOGUE=EXOS.slice().sort((a,b)=>(ORDRE_EP[a.t]-ORDRE_EP[b.t])||((a.ph==="feu"?0:1)-(b.ph==="feu"?0:1)));
+function renderCat(){
+  const q=sansAccent(F.q.trim());
+  const liste=CATALOGUE.filter(x=>(F.ph==="tous"||x.ph===F.ph)&&(F.ep==="tous"||x.t===F.ep)&&(F.ty==="tous"||cat(x)===F.ty)&&(!F.sansPorte||!x.porte)
+    &&(!q||sansAccent([x.titre,x.enfant,x.parent,x.pq||"",mat(x)].join(" ")).includes(q)));
+  $("catCompte").textContent=`${liste.length} sur ${EXOS.length}`;
+  $("catVide").hidden=!!liste.length;
+  $("cat").innerHTML=liste.map(x=>{const pris=prog.some(p=>p.titre===x.titre);return `
+    <article class="carte ${pris?"pris":""}">
+      <button class="carte-voir" data-voir="${esc(x.titre)}" aria-label="Lire la fiche : ${esc(x.titre)}">
+        <span aria-hidden="true">${illustration(x)}</span>
+        <h3>${x.titre}</h3>
+        <span class="meta">${tagsHTML(x)}</span>
+        <span class="resume-c">${esc(x.enfant)}</span>
+      </button>
+      <button class="ajout" data-ajout="${esc(x.titre)}" aria-pressed="${pris}">${pris?"✓ Dans mon programme":"+ Ajouter"}</button>
+    </article>`}).join("");
+}
+$("cat").addEventListener("click",e=>{
+  const v=e.target.closest("[data-voir]"); if(v){ouvrirFiche(v.dataset.voir);return}
+  const a=e.target.closest("[data-ajout]"); if(a){const t=a.dataset.ajout; basculer(t); const nb=[...$("cat").querySelectorAll("[data-ajout]")].find(b=>b.dataset.ajout===t); if(nb) nb.focus()}
+});
+
+/* ----- Fiche (feuille modale) ----- */
+let ficheTitre=null;
+function ouvrirFiche(titre){
+  const x=BY[titre]; if(!x) return; ficheTitre=titre;
+  $("ficheTitre").textContent=x.titre;
+  $("ficheTags").innerHTML=tagsHTML(x);
+  $("ficheIllus").innerHTML=illustration(x);
+  $("ficheEnfant").textContent=x.enfant;
+  const p=prog.find(q=>q.titre===titre);
+  $("ficheGuide").innerHTML=guideHTML(x,p?p.sec:null);
+  majFicheBtn();
+  const d=$("fiche");
+  try{d.showModal()}catch(e){d.setAttribute("open","")}
+  d.scrollTop=0;
+}
+function majFicheBtn(){const pris=prog.some(p=>p.titre===ficheTitre);$("ficheAjout").textContent=pris?"Retirer de mon programme":"Ajouter à mon programme"}
+function fermerFiche(){const d=$("fiche");try{d.close()}catch(e){d.removeAttribute("open")}}
+$("ficheFermer").addEventListener("click",fermerFiche);
+$("fiche").addEventListener("click",e=>{if(e.target===$("fiche")) fermerFiche()});
+$("ficheAjout").addEventListener("click",()=>{
+  const ajoute=!prog.some(p=>p.titre===ficheTitre);
+  basculer(ficheTitre); majFicheBtn();
+  if(ajoute && mode!=="perso") setMode("perso");
+});
+
+/* ----- Bouton de départ ----- */
+function majGo(){
+  const go=$("go");
+  if(mode==="auto"){go.disabled=false;go.textContent="Commencer la mission";$("goInfo").textContent=`${autoMission.length} épreuves tirées au sort · ${minutes} min`}
+  else{const n=prog.length;go.disabled=!n;go.textContent=n?"Commencer mon programme":"Choisis au moins une épreuve";$("goInfo").textContent=n?`${n} épreuve${n>1?"s":""} · ${fmt(totalPerso())}`:"Le catalogue est juste en dessous"}
+}
+
+/* ---------- Son (trompette douce) ---------- */
+let ctx = null;
+function son(notes){
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    let t = ctx.currentTime;
+    notes.forEach(([f,d])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="triangle"; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.18,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+d+.05); t+=d*.8;
+    });
+  }catch(e){}
+}
+const FANFARE = [[523,.18],[659,.18],[784,.36]];
+const FANFARE_FIN = [[523,.2],[659,.2],[784,.2],[1047,.6]];
+
+/* ---------- Lecture à voix haute ---------- */
+const parole = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+$("lire").hidden = !parole;
+$("lire").addEventListener("click",()=>{
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("epEnfant").textContent);u.lang="fr-FR";u.rate=.92;speechSynthesis.speak(u)}catch(e){}
+});
+
+/* ---------- Écran épreuve ---------- */
+function montrer(ecran){["camp","epreuve","couronne"].forEach(id=>$(id).hidden = id!==ecran);window.scrollTo(0,0)}
+
+let video=null, ecranActif=false;
+function videoVeille(){
+  try{
+    if(!video){video=document.createElement("video");video.setAttribute("playsinline","");video.setAttribute("muted","");video.muted=true;video.loop=true;video.src="keepawake.mp4";
+      Object.assign(video.style,{position:"fixed",width:"1px",height:"1px",opacity:"0.01",pointerEvents:"none",left:"0",bottom:"0"});document.body.append(video);}
+    const p=video.play(); if(p&&p.catch) p.catch(()=>{});
+  }catch(e){}
+}
+async function garderEcran(){
+  ecranActif=true;
+  try{if("wakeLock" in navigator){wake = await navigator.wakeLock.request("screen");return}}catch(e){wake=null}
+  videoVeille();
+}
+function libererEcran(){ecranActif=false;try{wake&&wake.release()}catch(e){} wake=null;try{video&&video.pause()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ecranActif&&!wake) garderEcran()});
+
+function demarrer(){
+  if(mode==="perso"){ if(!prog.length) return; mission = prog.map(p=>({x:BY[p.titre],sec:p.sec})); }
+  else { if(!autoMission.length) composer(); mission = autoMission.slice(); }
+  idx = 0; garderEcran(); son([[440,.12]]); afficher(); montrer("epreuve");
+}
+$("go").addEventListener("click",demarrer);
+
+function afficher(){
+  const {x,sec} = mission[idx];
+  $("progress").innerHTML = mission.map((m,i)=>`<i class="${m.x.ph} ${i<idx?"done":""} ${i===idx?"now":""}"></i>`).join("");
+  $("epTags").innerHTML = `<span class="phase ${x.ph}">${x.ph==="feu"?"La bataille":"Le repos du guerrier"}</span>${x.k?`<span class="tag ${x.k}">${x.k==="yoga"?"Yoga en famille":"Apaisement"}</span>`:""}${porteHTML(x)}`;
+  $("epNum").textContent = `Épreuve ${romain(idx+1)} sur ${romain(mission.length)}`;
+  $("epIllus").innerHTML = illustration(x);
+  $("epTitre").textContent = x.titre;
+  $("epEnfant").textContent = x.enfant;
+  const nom=$("nom").value.trim(); $("pourQui").textContent = nom?`Pour ${nom}`:"Pour le héros";
+  $("epGuide").innerHTML = guideHTML(x,sec,"papaTitre");
+  $("arc").setAttribute("stroke", x.ph==="feu"?"var(--feu)":"var(--lune)");
+  $("next").textContent = idx===mission.length-1 ? "Recevoir la couronne" : "Épreuve suivante";
+  $("prev").disabled = idx===0;
+  reste = sec; finSonnee=false; enPause=false; $("pause").textContent="Pause";
+  $("chrono").classList.remove("fini"); $("next").classList.remove("pulse");
+  try{parole&&speechSynthesis.cancel()}catch(e){}
+  dessinerChrono(); clearInterval(timer); timer = setInterval(tic,1000);
+}
+function dessinerChrono(){
+  const C=276.5, tot=mission[idx].sec; $("arc").setAttribute("stroke-dashoffset", (C*(1-reste/tot)).toFixed(1));
+  $("sec").textContent = reste>0 ? reste : "✓";
+  $("secLbl").textContent = reste>0 ? "secondes" : "Bravo !";
+}
+function tic(){
+  if(enPause) return;
+  if(reste>0){reste--; dessinerChrono(); if(reste<=3 && reste>0) son([[660,.08]]);}
+  if(reste===0 && !finSonnee){
+    finSonnee=true; son(FANFARE); $("chrono").classList.add("fini");
+    if(!reduit) $("next").classList.add("pulse");
+  }
+}
+$("pause").addEventListener("click",()=>{enPause=!enPause;$("pause").textContent=enPause?"Reprendre":"Pause"});
+$("next").addEventListener("click",()=>{ if(idx<mission.length-1){idx++;afficher();window.scrollTo(0,0)} else terminer() });
+$("prev").addEventListener("click",()=>{ if(idx>0){idx--;afficher();window.scrollTo(0,0)} });
+$("quit").addEventListener("click",()=>{clearInterval(timer);libererEcran();try{parole&&speechSynthesis.cancel()}catch(e){}montrer("camp")});
+
+/* ---------- Couronne de laurier ---------- */
+function terminer(){
+  clearInterval(timer); libererEcran(); son(FANFARE_FIN);
+  const nom = $("nom").value.trim();
+  const chine = epoque==="chine";
+  $("ave").textContent = chine ? (nom ? `Wǎn ān, ${nom} !` : "Wǎn ān, petit héros !") : (nom ? `Ave, ${nom} !` : "Ave, petit héros !");
+  $("recTxt").textContent = chine ? "Mission accomplie. L'Empereur te remet son sceau de jade. Wǎn ān veut dire « bonne nuit »." : "Mission accomplie. Tu reçois la couronne de laurier des héros.";
+  montrer("couronne"); chine ? dessinerSceau() : dessinerLaurier();
+}
+function dessinerLaurier(){
+  const cv=$("laurierCv"), g=cv.getContext("2d"), W=cv.width, c=W/2, R=W*0.34;
+  let k=0; const total=24;
+  function feuille(ang, cote){
+    const x=c+Math.cos(ang)*R, y=c+Math.sin(ang)*R;
+    g.save(); g.translate(x,y); g.rotate(ang + cote*0.9 + Math.PI/2);
+    g.beginPath(); g.ellipse(0,-18,9,24,0,0,Math.PI*2);
+    const grd=g.createLinearGradient(-9,0,9,0); grd.addColorStop(0,"#b98a2a"); grd.addColorStop(1,"#f0c766");
+    g.fillStyle=grd; g.fill(); g.restore();
+  }
+  function frame(){
+    g.clearRect(0,0,W,W);
+    g.strokeStyle="#a77d22"; g.lineWidth=5; g.beginPath(); g.arc(c,c,R,Math.PI*0.62,Math.PI*2.38); g.stroke();
+    const n = reduit ? total : Math.min(total,k);
+    for(let i=0;i<n;i++){
+      const t=i/(total-1);
+      const angG = Math.PI*0.62 + t*Math.PI*0.86;
+      const angD = Math.PI*2.38 - t*Math.PI*0.86;
+      feuille(angG,-1); feuille(angG,1); feuille(angD,-1); feuille(angD,1);
+    }
+    g.fillStyle="#d0503f"; g.beginPath(); g.ellipse(c,c+R+6,18,10,0,0,Math.PI*2); g.fill();
+    if(!reduit && k<total){k++; requestAnimationFrame(()=>setTimeout(frame,40))}
+  }
+  frame();
+}
+function dessinerSceau(){
+  const cv=$("laurierCv"), g=cv.getContext("2d"), W=cv.width;
+  let t=reduit?1:0;
+  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  function frame(){
+    g.clearRect(0,0,W,W);
+    const e=1-Math.pow(1-t,3);
+    g.save(); g.translate(W/2, 60+e*40);
+    const jd=g.createLinearGradient(-90,0,90,0); jd.addColorStop(0,"#3f8f63"); jd.addColorStop(.5,"#8fcf9c"); jd.addColorStop(1,"#2f7a55");
+    g.fillStyle=jd; rr(-80,40,160,110,16); g.fill();
+    g.beginPath(); g.ellipse(0,40,46,34,0,Math.PI,0); g.fill();
+    g.fillStyle="rgba(255,255,255,.18)"; rr(-66,54,30,80,10); g.fill();
+    g.restore();
+    g.save(); g.globalAlpha=e; g.translate(W/2,370); g.scale(.85+.15*e,.85+.15*e);
+    g.fillStyle="#c23a2e"; rr(-110,-110,220,220,14); g.fill();
+    g.strokeStyle="#efe9df"; g.lineWidth=8; rr(-90,-90,180,180,6); g.stroke();
+    g.fillStyle="#efe9df"; g.textAlign="center"; g.textBaseline="middle";
+    g.font="bold 74px 'Noto Serif SC','Songti SC','STSong',serif";
+    g.fillText("晚",0,-38); g.fillText("安",0,40);
+    g.restore();
+    if(t<1){t=Math.min(1,t+.05); requestAnimationFrame(frame)}
+  }
+  frame();
+}
+$("retour").addEventListener("click",()=>{composer();montrer("camp")});
+
+/* ---------- Ciel étoilé ---------- */
+(function(){
+  const cv=$("stars"), g=cv.getContext("2d"); let pts=[];
+  function taille(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+    pts=Array.from({length:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height*0.8,r:(Math.random()*1.3+.3)*devicePixelRatio,p:Math.random()*6}));if(reduit)peindre(0)}
+  function peindre(t){g.clearRect(0,0,cv.width,cv.height);
+    for(const s of pts){g.globalAlpha=.35+.35*Math.sin(t/1400+s.p);g.fillStyle="#efe9df";g.beginPath();g.arc(s.x,s.y,s.r,0,6.3);g.fill()}
+    if(!reduit) requestAnimationFrame(peindre)}
+  addEventListener("resize",taille); taille(); if(!reduit) requestAnimationFrame(peindre);
+})();
+
+composer();
+renderPerso();
+renderSaves();
+renderCat();
+setMode(mode);
+if("serviceWorker" in navigator && location.protocol!=="file:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+})();
+</script>
+
+<noscript>Active JavaScript pour utiliser Les Épreuves du Soir.</noscript>
+</body>
+</html>

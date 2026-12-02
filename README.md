@@ -87,3 +87,28 @@ Séance générée : `blocks: [{ exId, nom, t, z, steps: [{ side: D|G|null, sec,
 - Pas de notification push hors ligne sur iOS sans serveur. Le rappel du test s'affiche sur l'accueil le dernier dimanche du mois, et un fichier `.ics` récurrent peut être ajouté au calendrier.
 - Le bouton silencieux de l'iPhone coupe les bips Web Audio.
 - Les séances importées ne contiennent que du texte : le compteur « Fait N× » et les zones du bilan les reconnaissent par mot-clé (`k`).
+
+---
+
+# Les Épreuves du Soir (`epreuves/`)
+
+Deuxième application, indépendante du Coach Mobilité : des missions du soir à faire avec son enfant, d'abord pour se défouler, puis pour s'apaiser avant le coucher. Elle propose un tirage au sort ou un programme composé épreuve par épreuve, avec une fiche illustrée et un chrono pour chaque épreuve.
+
+## Installation sur iPhone / iPad
+
+1. Ouvrir `https://<compte>.github.io/<dépôt>/epreuves/` dans **Safari**.
+2. Toucher **Partager**, puis **Sur l'écran d'accueil**.
+3. Lancer l'application depuis l'icône : elle s'ouvre en plein écran et marche hors ligne.
+
+Aucun historique n'est conservé. L'appareil garde seulement les réglages (prénom, époque, durée, filtres) et les programmes enregistrés.
+
+## Fichiers
+
+```
+epreuves/index.html            toute l'application (styles, illustrations SVG, logique)
+epreuves/manifest.webmanifest  nom, icônes, affichage plein écran
+epreuves/sw.js                 cache hors ligne (incrémenter VERSION à chaque modification)
+epreuves/fonts/                Cinzel et Andika (woff2, servies localement)
+epreuves/icons/                icône d'écran d'accueil (180, 192, 512, maskable)
+epreuves/keepawake.mp4         vidéo muette qui garde l'écran allumé sur les iOS sans Wake Lock
+```
