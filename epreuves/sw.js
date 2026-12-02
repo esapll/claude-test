@@ -1,6 +1,6 @@
 // Service worker des Épreuves du Soir : tout est mis en cache pour un usage 100 % hors ligne.
 // Incrémenter VERSION à chaque modification des fichiers.
-const VERSION = 'epreuves-du-soir-v1';
+const VERSION = 'epreuves-du-soir-v2';
 const FICHIERS = [
   './',
   'index.html',
