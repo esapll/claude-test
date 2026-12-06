@@ -87,6 +87,8 @@ export function contexte(input, library, journal = []) {
 
 // ---------- Filtres ----------
 export function respecteContraintes(ex, ctx) {
+  // un exercice peut demander plusieurs équipements (ex. mur + charge)
+  if (ex.materiels && ex.materiels.length > 1) return ex.materiels.every((m) => respecteContraintes({ ...ex, materiels: null, materiel: m }, ctx));
   const c = ctx.contraintes;
   if (c.sansMateriel && ex.materiel !== 'aucun' && ex.role !== 'cloture') return false;
   if (c.sansMateriel && ex.materiel === 'mur' && ex.role === 'cloture') return false;

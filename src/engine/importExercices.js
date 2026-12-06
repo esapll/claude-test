@@ -145,6 +145,7 @@ export function analyserTexte(texte) {
     try { data = JSON.parse(brut); } catch (e) { return [{ ligne: 1, ex: null, erreurs: ['JSON invalide : ' + e.message], avertissements: [] }]; }
     const arr = Array.isArray(data) ? data : data.exercicesPerso || data.bibliotheque || data.exercices || [data];
     return arr.map((o, i) => {
+      if (estFicheVideo(o)) { const r = depuisFiche(o); delete r.ex.id; return { ligne: i + 1, ...r }; }
       const norm = {};
       for (const [k, v] of Object.entries(o || {})) norm[colonne(k) || k] = v;
       return { ligne: i + 1, ...versExercice(norm, ',') };
@@ -189,4 +190,82 @@ export function planImport(resultats, persoExistants = [], base = []) {
     else ajouts.push({ ...r.ex, id: 'perso-' + Date.now().toString(36) + '-' + (n++).toString(36) });
   }
   return { ajouts, majs, ignores, erreurs: resultats.filter((r) => r.erreurs.length) };
+}
+
+// ---------- Fiches « vidéo » (format avec nom, zone, type mobilite_active, lateralise, volume…) ----------
+
+export function estFicheVideo(o) {
+  return !!o && typeof o === 'object' && ('lateralise' in o || 'position_depart' in o || 'source_url' in o
+    || /^(mobilite_|renforcement|excentrique|maintien|etirement)/.test(sansAccent(o.type)));
+}
+
+const TYPE_FICHE = {
+  mobilite_active: { t: 'dyn', actif: true }, mobilite_dynamique: { t: 'dyn', actif: false },
+  mobilite_passive: { t: 'stat', actif: false }, etirement: { t: 'stat', actif: false }, etirement_statique: { t: 'stat', actif: false },
+  excentrique: { t: 'force', actif: true }, renforcement: { t: 'force', actif: true }, maintien_charge: { t: 'force', actif: true },
+  auto_massage: { t: 'roll', actif: false }, rouleau: { t: 'roll', actif: false },
+};
+const ZONE_FICHE = { tronc: null, gainage: null, nuque: 'cou', 'chaine-posterieure': 'post', 'chaine posterieure': 'post', ischios: 'post' };
+// Matériel de la fiche → matériel de l'appli (profil : rouleau + kettlebell 12 kg).
+const MAT_FICHE = [
+  [/tapis|brique|coussin|serviette|mini-?elastique|elastique|canape|support|chaise/, 'aucun'],
+  [/foam|rouleau/, 'rouleau'], [/kettle|kb|haltere|charge|poids/, 'kettlebell'], [/mur/, 'mur'], [/banc|box|marche/, 'banc'],
+];
+const CIBLES_MUSCLES = [
+  [/adduct/, 'adducteurs'], [/psoas|flechisseur/, 'flechisseurs'], [/fessi|abduct/, 'fessiers'],
+  [/ischio/, 'ischios'], [/quadri/, 'quadriceps'], [/mollet|soleaire/, 'mollets'], [/chevil/, 'chevilles'],
+  [/dorsa|trapez|rhomb|haut du dos/, 'hautdos'], [/poignet|avant-bras/, 'poignets'],
+];
+
+/** Convertit une fiche vidéo en exercice de l'appli. */
+export function depuisFiche(f) {
+  const erreurs = [], avertissements = [];
+  const nom = String(f.nom || f.n || '').trim();
+  if (!nom) erreurs.push('nom manquant');
+  const ty = TYPE_FICHE[sansAccent(f.type)] || null;
+  if (!ty) avertissements.push(`type « ${f.type} » inconnu : dynamique par défaut`);
+  const { t, actif } = ty || { t: 'dyn', actif: false };
+
+  const zonesBrutes = [].concat(f.zone || f.zones || []);
+  const z = [];
+  for (const zb of zonesBrutes) {
+    const k = sansAccent(zb);
+    const m = k in ZONE_FICHE ? ZONE_FICHE[k] : (ZONES.find(([re]) => re.test(k)) || [])[1];
+    if (m && !z.includes(m)) z.push(m);
+    else if (!m) avertissements.push(`zone « ${zb} » ignorée`);
+  }
+  if (!z.length) erreurs.push('aucune zone reconnue');
+
+  const mats = [];
+  for (const mb of [].concat(f.materiel || [])) {
+    const m = (MAT_FICHE.find(([re]) => re.test(sansAccent(mb))) || [])[1];
+    if (m && m !== 'aucun' && !mats.includes(m)) mats.push(m);
+  }
+  const position = sansAccent(f.position_depart);
+  if (/\bmur\b/.test(position) && !mats.includes('mur')) mats.push('mur');
+  const muscles = [].concat(f.muscles || []).map(sansAccent).join(' ');
+  const cibles = CIBLES_MUSCLES.filter(([re]) => re.test(muscles)).map(([, c]) => c);
+  const rotExt = /rotateurs? externes?/.test(muscles);
+
+  // Objectifs : le travail actif et le renforcement servent la mobilité ;
+  // le dynamique doux peut aussi servir après le sport.
+  const o = t === 'stat' ? ['relax', 'post'] : t === 'roll' ? ['post'] : actif ? ['mob'] : ['mob', 'post'];
+
+  const v = f.volume || {};
+  const vol = v.reps ? `${v.series || 1} × ${v.reps}${v.par_cote ? ' par côté' : ''}`
+    : v.duree_s ? `${v.series || 1} × ${v.duree_s} s${v.par_cote ? ' par côté' : ''}` : '';
+  const facultatif = [].concat(f.materiel || []).some((m) => /elastique/.test(sansAccent(m))) ? ' Élastique facultatif.' : '';
+  const c = [f.position_depart, f.consigne].filter(Boolean).map((s) => String(s).trim().replace(/\.?$/, '.')).join(' ')
+    + (vol ? ` ${vol}${v.source === 'suggestion' ? ' (volume suggéré)' : ''}.` : '') + facultatif;
+
+  return {
+    erreurs, avertissements,
+    ex: {
+      id: f.id ? 'video-' + String(f.id) : undefined,
+      n: nom, z, o, t, actif, cotes: !!f.lateralise, p: false, activation: [], cibles, rotExt,
+      materiel: mats[0] || 'aucun', materiels: mats.length > 1 ? mats : undefined,
+      c, s: 'Vidéo' + (f.source_url ? ' Instagram' : ''), url: f.source_url || undefined,
+      niveau: f.niveau || undefined, muscles: f.muscles || undefined,
+    },
+  };
 }

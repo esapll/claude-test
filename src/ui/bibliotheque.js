@@ -39,6 +39,8 @@ export function render(root) {
   function carte(e, n) {
     const detail = h('div', { class: 'stack', hidden: true, style: { gap: '6px' } },
       h('p', { class: 'small muted' }, e.c),
+      e.url || e.niveau ? h('p', { class: 'tiny' }, e.niveau ? h('span', { class: 'tag', style: { marginRight: '8px' } }, { debutant: 'débutant', intermediaire: 'intermédiaire', avance: 'avancé' }[e.niveau] || e.niveau) : null,
+        e.url ? h('a', { href: e.url, target: '_blank', rel: 'noopener' }, 'Voir la vidéo') : null) : null,
       h('p', { class: 'tiny faint' }, [`Source : ${e.s}`, e.cotes ? 'droite / gauche' : null, e.actif ? 'actif (jamais le soir)' : 'passif possible le soir',
         e.activation?.length ? 'activation ' + e.activation.map((a) => (a === 'velo' ? 'vélo' : a)).join(' et ') : null].filter(Boolean).join(' · ')),
       estPerso(e) ? h('button', { class: 'btn small ghost danger', style: { alignSelf: 'flex-start' }, onclick: async () => {
@@ -52,7 +54,7 @@ export function render(root) {
           h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px' } },
             h('span', { class: 'tag acc' }, TYPES[e.t]),
             e.z.map((z) => h('span', { class: 'tag' }, ZONES[z])),
-            e.materiel !== 'aucun' ? h('span', { class: 'tag terre' }, MATERIELS[e.materiel]) : null)),
+            (e.materiels || [e.materiel]).filter((m) => m && m !== 'aucun').map((m) => h('span', { class: 'tag terre' }, MATERIELS[m])))),
         h('span', { class: 'small ' + (n ? '' : 'faint'), style: { whiteSpace: 'nowrap' } }, `Fait ${n}×`)),
       detail);
   }

@@ -46,6 +46,19 @@ Nom ; Zones ; Objectifs ; Type ; Matériel ; Côtés ; Actif ; Consigne ; Activa
 - Les exercices importés sont utilisés partout : générateur (selon zone, objectif, type, matériel, actif/passif, activation), remplacement, compteur « Fait N× », bilan, synchronisation.
 - Le filtre **Mes ajouts** permet de les retrouver, de les supprimer un par un ou d'un coup, et de les exporter en CSV pour les retoucher.
 
+### Fiches d'exercices tirées de vidéos
+
+`exercices-complementaires.json` (14 exercices, surtout hanches) est intégré à la bibliothèque de base, avec les identifiants `video-…`. **Importer** lit aussi ce format de fiche :
+
+| Fiche | Appli |
+|---|---|
+| `mobilite_active` / `mobilite_dynamique` | dynamique, actif / non actif |
+| `excentrique`, `renforcement`, `maintien_charge` | force + mobilité (jamais le soir) |
+| `zone` : `nuque`, `chaine-posterieure`, `tronc` | cou, chaîne post., ignoré |
+| `materiel` : tapis, brique, mini-élastique, canapé | aucun (l'élastique est signalé comme facultatif) |
+| `materiel` : haltère / kettlebell, foam roller, mur dans la position | kettlebell, rouleau, mur (plusieurs équipements possibles) |
+| `lateralise`, `muscles`, `volume`, `source_url`, `niveau` | côtés, cibles et rotation externe, volume ajouté à la consigne, lien « Voir la vidéo », niveau |
+
 ## Arborescence
 
 ```

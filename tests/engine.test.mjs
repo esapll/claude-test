@@ -241,3 +241,36 @@ test('les exercices importés sont utilisés par le générateur', async () => {
   }
   assert.ok(vus > 10, `exercices importés retenus : ${vus}`);
 });
+
+test('fiches vidéo (exercices-complementaires.json) intégrées et respectées par le générateur', async () => {
+  const { BIBLIOTHEQUE_VIDEO } = await import('../src/data/bibliotheque.js');
+  const { analyserTexte } = await import('../src/engine/importExercices.js');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(BIBLIOTHEQUE_VIDEO.length, 14);
+  const v = (id) => BIBLIOTHEQUE_VIDEO.find((e) => e.id === 'video-' + id);
+  assert.deepEqual(v('fente-mur-charge').materiels, ['kettlebell', 'mur']);
+  assert.equal(v('hip-cars-foam-roller').materiel, 'rouleau');
+  assert.equal(v('rotations-tete-ventre').actif, false);
+  assert.deepEqual(v('rotations-tete-ventre').z, ['cou']);
+  assert.ok(v('rotation-90-90-decollement').rotExt && v('rotation-90-90-decollement').cotes);
+  assert.ok(v('pont-sureleve-psoas-elastique').z.includes('post'));
+  assert.ok(v('flexion-active-allonge').c.includes('2 × 10 par côté'));
+  assert.equal(new Set(BIBLIOTHEQUE.map((e) => e.n.toLowerCase())).size, BIBLIOTHEQUE.length, 'noms en double');
+
+  // le même fichier collé dans « Importer » est lu sans erreur
+  const r = analyserTexte(readFileSync(new URL('../exercices-complementaires.json', import.meta.url), 'utf8'));
+  assert.equal(r.length, 14);
+  assert.ok(r.every((x) => !x.erreurs.length));
+
+  // contraintes : sans mur → jamais la fente au mur ; sans rouleau → jamais les hip CARs au rouleau
+  let vus = 0;
+  for (let seed = 0; seed < 300; seed++) {
+    const s = generer({ objectif: 'mob', moment: 'matin', duree: 5 + (seed % 26), contraintes: { sansMur: true, sansRouleau: true } }, BIBLIOTHEQUE, [], { seed });
+    assert.equal(dureeTotale(s.blocks), (5 + (seed % 26)) * 60);
+    for (const b of s.blocks) assert.ok(!['video-fente-mur-charge', 'video-hip-cars-foam-roller'].includes(b.exId), b.nom);
+    vus += s.blocks.filter((b) => b.exId.startsWith('video-')).length;
+    const soir = generer({ objectif: 'relax', moment: 'soir', duree: 15 }, BIBLIOTHEQUE, [], { seed });
+    for (const b of soir.blocks) assert.ok(!b.exId.startsWith('video-') || ['video-rotations-tete-ventre', 'video-grenouille-dynamique'].includes(b.exId), b.nom);
+  }
+  assert.ok(vus > 100, `fiches vidéo retenues : ${vus}`);
+});
