@@ -29,6 +29,23 @@ npm test     # tests unitaires du moteur (Node 20+)
 npm start    # serveur statique sur http://localhost:8080
 ```
 
+## Ajouter des exercices en masse
+
+Dans **Exercices → Importer**, colle une liste (copiée depuis Notes, Numbers ou Excel) ou choisis un fichier `.csv` / `.json`. Mets une ligne par exercice, colonnes séparées par `;` (ou par tabulation) :
+
+```
+Nom ; Zones ; Objectifs ; Type ; Matériel ; Côtés ; Actif ; Consigne ; Activation ; Prioritaire
+Étirement du psoas debout;hanches;relax, post;statique;aucun;oui;non;Fente debout, bassin rentré.;;non
+```
+
+- Seuls le **nom** et la **zone** sont obligatoires. Le reste est complété d'après le type.
+- Les valeurs sont tolérantes : `Épaules`/`epaule`, `détente`/`relax`, `tous`, `oui`/`x`, `vélo`/`zwift`…
+- Une ligne d'en-tête est acceptée, dans n'importe quel ordre.
+- Un aperçu signale les lignes refusées avant l'import.
+- Un nom déjà importé met l'exercice à jour. Un nom déjà présent dans la bibliothèque de base est ignoré.
+- Les exercices importés sont utilisés partout : générateur (selon zone, objectif, type, matériel, actif/passif, activation), remplacement, compteur « Fait N× », bilan, synchronisation.
+- Le filtre **Mes ajouts** permet de les retrouver, de les supprimer un par un ou d'un coup, et de les exporter en CSV pour les retoucher.
+
 ## Arborescence
 
 ```
@@ -49,6 +66,7 @@ src/engine/                               logique pure, testée sous Node
 src/store.js                              IndexedDB (repli localStorage), import initial, export/import JSON
 src/sync.js                               synchronisation via Gist GitHub privé
 src/engine/fusion.js                      fusion de deux copies des données (testée)
+src/engine/importExercices.js             lecture des listes d'exercices (CSV, tableur, JSON)
 src/ui/                                   écrans : accueil, generer, minuteur, journal, test,
                                           bibliotheque, bilan, historique, reglages
 tests/engine.test.mjs

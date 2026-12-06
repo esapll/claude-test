@@ -189,3 +189,55 @@ test('fusion entre appareils : union, version la plus récente, suppressions', a
   // fusion idempotente
   assert.deepEqual(fusionner(f, f).journal, f.journal);
 });
+
+test('import d\'exercices en masse : texte tableur, en-tête libre, JSON', async () => {
+  const { analyserTexte, planImport, MODELE_CSV } = await import('../src/engine/importExercices.js');
+  const r = analyserTexte(MODELE_CSV);
+  assert.equal(r.length, 3);
+  assert.ok(r.every((x) => !x.erreurs.length), JSON.stringify(r.map((x) => x.erreurs)));
+  assert.deepEqual(r[0].ex.z, ['hanches']);
+  assert.deepEqual(r[0].ex.o, ['relax', 'post']);
+  assert.equal(r[0].ex.t, 'stat');
+  assert.equal(r[0].ex.cotes, true);
+  assert.equal(r[1].ex.materiel, 'kettlebell');
+  assert.equal(r[1].ex.actif, true);
+  assert.deepEqual(r[1].ex.activation, ['course']);
+  assert.equal(r[2].ex.p, true);
+
+  // collé depuis Numbers / Excel (tabulations), sans en-tête, valeurs approximatives
+  const tsv = analyserTexte('Cercles de nuque\tCou\tdétente\tDynamique\t\tnon\nSans zone\t\tmob\tdyn\n');
+  assert.deepEqual(tsv[0].ex.z, ['cou']);
+  assert.deepEqual(tsv[0].ex.o, ['relax']);
+  assert.ok(tsv[1].erreurs.length);
+
+  // JSON au format de la bibliothèque
+  const js = analyserTexte(JSON.stringify([{ n: 'Test JSON', z: ['dos'], o: ['relax'], t: 'stat', c: 'x' }]));
+  assert.equal(js[0].ex.n, 'Test JSON');
+
+  // plan : doublon de la base ignoré, mise à jour d'un perso existant, ajout
+  const plan = planImport([
+    ...analyserTexte('Nom;Zones;Objectifs;Type\nPigeon stretch;hanches;relax;statique\nMon exo;dos;relax;statique\nNouveau;dos;tous;dyn'),
+  ], [{ id: 'perso-a', n: 'Mon exo', z: ['dos'], o: ['mob'], t: 'dyn' }], BIBLIOTHEQUE);
+  assert.equal(plan.ignores.length, 1);
+  assert.equal(plan.majs.length, 1);
+  assert.equal(plan.majs[0].id, 'perso-a');
+  assert.deepEqual(plan.majs[0].o, ['relax']);
+  assert.equal(plan.ajouts.length, 1);
+  assert.deepEqual(plan.ajouts[0].o, ['relax', 'mob', 'post']);
+});
+
+test('les exercices importés sont utilisés par le générateur', async () => {
+  const { analyserTexte, planImport } = await import('../src/engine/importExercices.js');
+  const { exercicePerso } = await import('../src/data/bibliotheque.js');
+  const lignes = Array.from({ length: 30 }, (_, i) => `Exo importé ${i};hanches;relax, mob, post;${i % 2 ? 'statique' : 'dynamique'};aucun;oui;non;Consigne ${i};course, vélo;oui`).join('\n');
+  const plan = planImport(analyserTexte(lignes), [], BIBLIOTHEQUE);
+  assert.equal(plan.ajouts.length, 30);
+  const lib = [...BIBLIOTHEQUE, ...plan.ajouts.map(exercicePerso)];
+  let vus = 0;
+  for (const objectif of ['relax', 'mob', 'post', 'course']) for (let seed = 0; seed < 5; seed++) {
+    const s = generer({ objectif, moment: 'matin', duree: 20 }, lib, [], { seed });
+    assert.equal(dureeTotale(s.blocks), 1200);
+    vus += s.blocks.filter((b) => b.exId.startsWith('perso-')).length;
+  }
+  assert.ok(vus > 10, `exercices importés retenus : ${vus}`);
+});
