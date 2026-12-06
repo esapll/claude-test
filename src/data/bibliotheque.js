@@ -2,6 +2,8 @@
 // (materiel, cotes, actif, flexion, rotExt, activation, cibles), plus
 // quelques exercices « Coach » nécessaires au générateur.
 import donnees from './donnees-initiales.js';
+import complementaires from './exercices-complementaires.js';
+import { depuisFiche } from '../engine/importExercices.js';
 
 export const ZONES = {
   hanches: 'Hanches', dos: 'Dos', thorax: 'Thorax', epaules: 'Épaules', cou: 'Cou',
@@ -153,7 +155,7 @@ function enrich(e, src) {
     n: e.n, z: e.z, o: e.o, t: e.t, s: e.s || src, c: e.c, p: !!e.p, k: e.k || '',
     materiel: 'aucun', cotes: false, actif: e.t === 'force', flexion: false, rotExt: false,
     activation: [], cibles: [], role: null, interne: false,
-    ...pick(e, ['materiel', 'cotes', 'actif', 'flexion', 'rotExt', 'activation', 'cibles', 'role', 'interne']),
+    ...pick(e, ['materiel', 'materiels', 'cotes', 'actif', 'flexion', 'rotExt', 'activation', 'cibles', 'role', 'interne', 'url', 'niveau', 'muscles']),
     ...extra,
   };
 }
@@ -165,7 +167,17 @@ function pick(o, keys) {
 
 export const BIBLIOTHEQUE_IMPORTEE = donnees.bibliotheque.map((e) => enrich(e));
 export const BIBLIOTHEQUE_COACH = COACH.map((e) => enrich(e, 'Coach Mobilité'));
-export const BIBLIOTHEQUE = [...BIBLIOTHEQUE_IMPORTEE, ...BIBLIOTHEQUE_COACH];
+// Fiches tirées de vidéos (exercices-complementaires.json), avec quelques ajustements du coach.
+const AJUSTEMENTS_VIDEO = {
+  'video-rotations-tete-ventre': { actif: false, o: ['relax', 'mob'] }, // mouvement très doux : possible le soir
+  'video-grenouille-dynamique': { n: 'Grenouille dynamique sur les avant-bras', o: ['mob', 'relax'] }, // variante de l'exercice existant
+  'video-fente-laterale-genoux': { o: ['mob', 'post'] },
+};
+export const BIBLIOTHEQUE_VIDEO = complementaires.exercices.map((f) => {
+  const ex = depuisFiche(f).ex;
+  return enrich({ ...ex, ...(AJUSTEMENTS_VIDEO[ex.id] || {}), k: (AJUSTEMENTS_VIDEO[ex.id]?.n || ex.n).toLowerCase() }, ex.s);
+});
+export const BIBLIOTHEQUE = [...BIBLIOTHEQUE_IMPORTEE, ...BIBLIOTHEQUE_COACH, ...BIBLIOTHEQUE_VIDEO];
 
 /** Normalise un exercice ajouté à la main. */
 export function exercicePerso(e) {

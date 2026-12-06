@@ -1,6 +1,6 @@
 // Service worker : tout est mis en cache pour un usage 100 % hors ligne.
 // Incrémenter VERSION à chaque modification des fichiers.
-const VERSION = 'coach-mobilite-v2';
+const VERSION = 'coach-mobilite-v4';
 const FICHIERS = [
   "./",
   "index.html",
@@ -14,11 +14,13 @@ const FICHIERS = [
   "assets/keepawake.mp4",
   "src/data/bibliotheque.js",
   "src/data/donnees-initiales.js",
+  "src/data/exercices-complementaires.js",
   "src/data/tests.js",
   "src/engine/dates.js",
   "src/engine/durations.js",
   "src/engine/fusion.js",
   "src/engine/generator.js",
+  "src/engine/importExercices.js",
   "src/engine/scoring.js",
   "src/engine/stats.js",
   "src/engine/timeline.js",

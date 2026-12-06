@@ -189,3 +189,88 @@ test('fusion entre appareils : union, version la plus récente, suppressions', a
   // fusion idempotente
   assert.deepEqual(fusionner(f, f).journal, f.journal);
 });
+
+test('import d\'exercices en masse : texte tableur, en-tête libre, JSON', async () => {
+  const { analyserTexte, planImport, MODELE_CSV } = await import('../src/engine/importExercices.js');
+  const r = analyserTexte(MODELE_CSV);
+  assert.equal(r.length, 3);
+  assert.ok(r.every((x) => !x.erreurs.length), JSON.stringify(r.map((x) => x.erreurs)));
+  assert.deepEqual(r[0].ex.z, ['hanches']);
+  assert.deepEqual(r[0].ex.o, ['relax', 'post']);
+  assert.equal(r[0].ex.t, 'stat');
+  assert.equal(r[0].ex.cotes, true);
+  assert.equal(r[1].ex.materiel, 'kettlebell');
+  assert.equal(r[1].ex.actif, true);
+  assert.deepEqual(r[1].ex.activation, ['course']);
+  assert.equal(r[2].ex.p, true);
+
+  // collé depuis Numbers / Excel (tabulations), sans en-tête, valeurs approximatives
+  const tsv = analyserTexte('Cercles de nuque\tCou\tdétente\tDynamique\t\tnon\nSans zone\t\tmob\tdyn\n');
+  assert.deepEqual(tsv[0].ex.z, ['cou']);
+  assert.deepEqual(tsv[0].ex.o, ['relax']);
+  assert.ok(tsv[1].erreurs.length);
+
+  // JSON au format de la bibliothèque
+  const js = analyserTexte(JSON.stringify([{ n: 'Test JSON', z: ['dos'], o: ['relax'], t: 'stat', c: 'x' }]));
+  assert.equal(js[0].ex.n, 'Test JSON');
+
+  // plan : doublon de la base ignoré, mise à jour d'un perso existant, ajout
+  const plan = planImport([
+    ...analyserTexte('Nom;Zones;Objectifs;Type\nPigeon stretch;hanches;relax;statique\nMon exo;dos;relax;statique\nNouveau;dos;tous;dyn'),
+  ], [{ id: 'perso-a', n: 'Mon exo', z: ['dos'], o: ['mob'], t: 'dyn' }], BIBLIOTHEQUE);
+  assert.equal(plan.ignores.length, 1);
+  assert.equal(plan.majs.length, 1);
+  assert.equal(plan.majs[0].id, 'perso-a');
+  assert.deepEqual(plan.majs[0].o, ['relax']);
+  assert.equal(plan.ajouts.length, 1);
+  assert.deepEqual(plan.ajouts[0].o, ['relax', 'mob', 'post']);
+});
+
+test('les exercices importés sont utilisés par le générateur', async () => {
+  const { analyserTexte, planImport } = await import('../src/engine/importExercices.js');
+  const { exercicePerso } = await import('../src/data/bibliotheque.js');
+  const lignes = Array.from({ length: 30 }, (_, i) => `Exo importé ${i};hanches;relax, mob, post;${i % 2 ? 'statique' : 'dynamique'};aucun;oui;non;Consigne ${i};course, vélo;oui`).join('\n');
+  const plan = planImport(analyserTexte(lignes), [], BIBLIOTHEQUE);
+  assert.equal(plan.ajouts.length, 30);
+  const lib = [...BIBLIOTHEQUE, ...plan.ajouts.map(exercicePerso)];
+  let vus = 0;
+  for (const objectif of ['relax', 'mob', 'post', 'course']) for (let seed = 0; seed < 5; seed++) {
+    const s = generer({ objectif, moment: 'matin', duree: 20 }, lib, [], { seed });
+    assert.equal(dureeTotale(s.blocks), 1200);
+    vus += s.blocks.filter((b) => b.exId.startsWith('perso-')).length;
+  }
+  assert.ok(vus > 10, `exercices importés retenus : ${vus}`);
+});
+
+test('fiches vidéo (exercices-complementaires.json) intégrées et respectées par le générateur', async () => {
+  const { BIBLIOTHEQUE_VIDEO } = await import('../src/data/bibliotheque.js');
+  const { analyserTexte } = await import('../src/engine/importExercices.js');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(BIBLIOTHEQUE_VIDEO.length, 14);
+  const v = (id) => BIBLIOTHEQUE_VIDEO.find((e) => e.id === 'video-' + id);
+  assert.deepEqual(v('fente-mur-charge').materiels, ['kettlebell', 'mur']);
+  assert.equal(v('hip-cars-foam-roller').materiel, 'rouleau');
+  assert.equal(v('rotations-tete-ventre').actif, false);
+  assert.deepEqual(v('rotations-tete-ventre').z, ['cou']);
+  assert.ok(v('rotation-90-90-decollement').rotExt && v('rotation-90-90-decollement').cotes);
+  assert.ok(v('pont-sureleve-psoas-elastique').z.includes('post'));
+  assert.ok(v('flexion-active-allonge').c.includes('2 × 10 par côté'));
+  assert.equal(new Set(BIBLIOTHEQUE.map((e) => e.n.toLowerCase())).size, BIBLIOTHEQUE.length, 'noms en double');
+
+  // le même fichier collé dans « Importer » est lu sans erreur
+  const r = analyserTexte(readFileSync(new URL('../exercices-complementaires.json', import.meta.url), 'utf8'));
+  assert.equal(r.length, 14);
+  assert.ok(r.every((x) => !x.erreurs.length));
+
+  // contraintes : sans mur → jamais la fente au mur ; sans rouleau → jamais les hip CARs au rouleau
+  let vus = 0;
+  for (let seed = 0; seed < 300; seed++) {
+    const s = generer({ objectif: 'mob', moment: 'matin', duree: 5 + (seed % 26), contraintes: { sansMur: true, sansRouleau: true } }, BIBLIOTHEQUE, [], { seed });
+    assert.equal(dureeTotale(s.blocks), (5 + (seed % 26)) * 60);
+    for (const b of s.blocks) assert.ok(!['video-fente-mur-charge', 'video-hip-cars-foam-roller'].includes(b.exId), b.nom);
+    vus += s.blocks.filter((b) => b.exId.startsWith('video-')).length;
+    const soir = generer({ objectif: 'relax', moment: 'soir', duree: 15 }, BIBLIOTHEQUE, [], { seed });
+    for (const b of soir.blocks) assert.ok(!b.exId.startsWith('video-') || ['video-rotations-tete-ventre', 'video-grenouille-dynamique'].includes(b.exId), b.nom);
+  }
+  assert.ok(vus > 100, `fiches vidéo retenues : ${vus}`);
+});
