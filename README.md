@@ -105,10 +105,11 @@ Séance générée : `blocks: [{ exId, nom, t, z, steps: [{ side: D|G|null, sec,
 
 - **Durée exacte** : la somme des exercices et des transitions tombe pile sur la durée demandée, au pas de 5 s. Le test couvre tous les objectifs × 5–30 min × matin/soir, plus 1 500 combinaisons aléatoires.
 - **Soir** : uniquement du passif (aucun exercice `actif`, pas de force, pas de charge). Ouverture par une respiration ventrale, clôture jambes au mur, ou jambes surélevées si « sans mur ». *Exception volontaire* : les activations avant course ou vélo restent dynamiques, même le soir.
-- **Matin, mobilité (≥ 10 min)** : protocole 90/90 enchaîné sans transition (passif 45–90 s, PAILs 20 s, RAILs 15 s), puis lift-offs à partir de 12 min (D 25 s / G 40 s).
+- **Matin, mobilité (≥ 10 min)** : protocole 90/90 enchaîné sans transition (passif 45–90 s, PAILs 20 s, RAILs 15 s) tant que la dose de 15 min de rotation externe de la semaine n'est pas atteinte, puis un lift-off à partir de 12 min (D 25 s / G 40 s), tiré parmi 3 variantes.
 - **Asymétrie** : passif hanche D + 15 à 30 s ; actif hanche G + 5 à 15 s. Les côtés notés ≤ 2 au dernier test sont favorisés.
 - **Dose** : les minutes de rotation externe de la semaine sont calculées depuis le journal, avec un bonus tant que les 10 min ne sont pas atteintes.
-- **Force en fin d'amplitude** : goblet squat tenu et cossack lesté, 2 fois par semaine le matin. Au poids du corps après une séance de jambes lourde (case à cocher, ou détection dans le WOD).
+- **Force en fin d'amplitude** : 2 exercices tirés parmi 7 à la kettlebell (goblet squat tenu, cossack lesté, pigeon chargé, papillon chargé…), 2 fois par semaine le matin. Au poids du corps (6 variantes) après une séance de jambes lourde (case à cocher, ou détection dans le WOD).
+- **Variété** : un exercice est pénalisé s'il figure dans les 5 dernières séances lancées (surtout la dernière) ou dans le journal des 14 derniers jours, et les variantes d'une même famille (90/90, pigeon, grenouille) ne se cumulent pas. Le bouton « Autre » écarte la proposition affichée.
 - **Rouleau** 30–45 s par zone. **Activation** : dynamique seulement, tenues < 60 s.
 - **Zone douloureuse** : rien d'actif sur la zone, durées plafonnées, message d'alerte.
 - **Sport du jour** : cibles fines (mollets, ischios, fléchisseurs, quadriceps, haut du dos, poignets, chevilles…). Le WOD CrossFit est analysé par mots-clés.

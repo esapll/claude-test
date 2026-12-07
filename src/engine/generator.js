@@ -1,7 +1,7 @@
 // Générateur de séance : sélectionne les exercices selon le profil, les règles
 // de coaching et l'historique, puis ajuste les durées pour tomber pile.
 import { bornesEtape, nominalEtape, remplir, TRANSITION, nbTransitions, dureeTotale } from './durations.js';
-import { minutesRotExtSemaine, seancesForceSemaine, usagesRecents, OBJECTIFS, labelZone } from './stats.js';
+import { minutesRotExtSemaine, seancesForceSemaine, usagesRecents, OBJECTIFS, labelZone, FORCE_KB, FORCE_PDC, LIFTOFFS } from './stats.js';
 import { iso } from './dates.js';
 
 export { OBJECTIFS };
@@ -81,6 +81,9 @@ export function contexte(input, library, journal = []) {
     doseFaite: minutesRotExtSemaine(journal, library, date),
     forceSemaine: seancesForceSemaine(journal, library, date),
     usages: Object.fromEntries(usagesRecents(journal, library, date)),
+    // exercices des dernières séances proposées ou lancées (du plus récent au plus ancien)
+    recents: (input.recents || []).slice(0, 5),
+    eviter: input.eviter || [],
     facteur: 1,
   };
 }
@@ -119,8 +122,19 @@ export function admissible(ex, ctx) {
 }
 
 // ---------- Score ----------
+// Famille d'exercices très proches (ex. toutes les positions 90/90) : on en limite le cumul.
+const famille = (ex) => (/\b90\b|90\/90|90-90/.test(ex.n) ? '9090' : /pigeon/i.test(ex.n) ? 'pigeon' : /grenouille|frog/i.test(ex.n) ? 'grenouille' : null);
+
+/** Pénalité de répétition : journal sur 14 jours, séances récentes, demande « Autre ». */
+export function penaliteRepetition(id, ctx) {
+  let p = Math.min(2.5, 0.5 * (ctx.usages[id] || 0));
+  (ctx.recents || []).forEach((ids, k) => { if (ids.includes(id)) p += Math.max(0.4, 2 - 0.4 * k); });
+  if ((ctx.eviter || []).includes(id)) p += 3;
+  return p;
+}
+
 function score(ex, ctx, choisis, rand) {
-  let s = 1 + 1.2 * rand();
+  let s = 1 + 2.2 * rand();
   if (ex.p) s += 1;
   if (ex.z.includes('hanches')) s += ctx.activation ? 0.3 : 1; // zone prioritaire du profil
   for (const p of ctx.priorites) if (ex.z.includes(p.zone)) s += 1.5;
@@ -131,8 +145,10 @@ function score(ex, ctx, choisis, rand) {
   const nRot = choisis.filter((b) => b.rotExt).length;
   if (ex.rotExt && !ctx.activation && ctx.doseFaite < 10) s += Math.max(0, 1.8 - 0.9 * nRot); // règle 5
   if (ex.t === 'roll') s -= 0.5; // le rouleau n'est pas le levier principal
-  s -= Math.min(1.5, 0.35 * (ctx.usages[ex.id] || 0)); // varier
+  s -= penaliteRepetition(ex.id, ctx); // varier d'une séance à l'autre
+  const fam = famille(ex);
   for (const b of choisis) {
+    if (fam && b.famille === fam) s -= 1.2;
     const partage = ex.z.filter((z) => (b.z || []).includes(z));
     for (const z of partage) s -= z === 'hanches' ? 0.55 : 0.9;
     for (const c of ex.cibles || []) if ((b.cibles || []).includes(c)) s -= 0.6;
@@ -148,7 +164,7 @@ function bloc(ex, extra = {}) {
     : [{ side: null, sec: 0, chain: false }];
   return {
     uid: uid(), kind: 'simple', exId: ex.id, nom: ex.n, t: ex.t, z: ex.z, role: ex.role || null,
-    consigne: ex.c, materiel: ex.materiel, actif: ex.actif, rotExt: ex.rotExt, cibles: ex.cibles || [], steps, ...extra,
+    consigne: ex.c, materiel: ex.materiel, actif: ex.actif, rotExt: ex.rotExt, cibles: ex.cibles || [], famille: famille(ex), steps, ...extra,
   };
 }
 
@@ -162,7 +178,7 @@ function blocProtocole(byId) {
   }
   return {
     uid: uid(), kind: 'protocole', exId: '9090-passif', nom: 'Protocole 90/90 : passif → PAILs → RAILs',
-    t: 'stat', z: ['hanches'], role: 'protocole', actif: true, rotExt: true, cibles: [], materiel: 'aucun',
+    t: 'stat', z: ['hanches'], role: 'protocole', actif: true, rotExt: true, cibles: [], materiel: 'aucun', famille: '9090',
     consigne: "Enchaîné sans pause sur chaque côté : tenue passive, puis contraction en poussant le sol (PAILs), puis contraction pour gagner en amplitude (RAILs). D = jambe droite devant.",
     steps,
   };
@@ -195,7 +211,7 @@ function unites(b, ctx, byId, facteur) {
   if (b.steps.length === 1) return [{ kind: 'single', step: b.steps[0], min: mn, max: mx }];
   const [d, g] = b.steps;
   const pair = (heavy, light, omin, omax, asym, xmin = mn, xmax = mx) => ({ kind: 'pair', heavy, light, xmin, xmax, omin, omax, asym });
-  if (ex.role === 'liftoff') return [pair(g, d, 15, 15, false, 25, 25)]; // 5 × 5 s à droite, 40 s à gauche
+  if (b.role === 'liftoff') return [pair(g, d, 15, 15, false, 25, 25)]; // 5 × 5 s à droite, 40 s à gauche
   const hanches = ex.z.includes('hanches');
   if (hanches && ex.t === 'stat' && !ctx.activation) return [pair(d, g, 15, 30, true)]; // règle 4 : passif côté droit
   if (hanches && (ex.actif || ex.t === 'force')) return [pair(g, d, 5, 15, true)]; // règle 4 : actif côté gauche
@@ -257,26 +273,31 @@ export function generer(input, library, journal = [], opts = {}) {
     add(respecteContraintes(mur, ctx) ? mur : byId.get('respiration-jambes-surelevees'), false);
   }
   const douleurHanche = ctx.douleur && ['hanches', 'jambes'].includes(ctx.douleur.zone);
+  // Tirage d'exercices dans une liste, en écartant les plus récents (avec une part de hasard).
+  const tirer = (ids, n) => ids.map((id) => byId.get(id))
+    .filter((e) => e && respecteContraintes(e, ctx) && !(ctx.contraintes.sansFlexion && e.flexion))
+    .map((e) => [e, penaliteRepetition(e.id, ctx) + 1.5 * rand()])
+    .sort((a, b) => a[1] - b[1]).slice(0, n).map((x) => x[0]);
   if (ctx.objectif === 'mob' && !ctx.passif) {
-    if (input.duree >= 10 && !douleurHanche) {
+    // règle 5 : protocole 90/90 tant que la dose hebdomadaire (15 min) n'est pas atteinte
+    if (input.duree >= 10 && !douleurHanche && ctx.doseFaite < 15) {
       const p = blocProtocole(byId);
       fixes.push(p); optionnels.push(p);
-      if (input.duree >= 12) add(library.find((e) => e.role === 'liftoff'));
     }
+    if (input.duree >= 12 && !douleurHanche) for (const e of tirer(LIFTOFFS, 1)) add(e, true, { role: 'liftoff' });
     if (input.duree >= 12 && ctx.forceSemaine < 2 && !douleurHanche) { // règle 6
-      if (ctx.kettlebellOk) {
-        add(byId.get('goblet-squat-tenu'));
-        add(byId.get('cossack-leste'));
-      } else {
-        add(byId.get('yogi-squat'), true, { role: 'force', poidsDuCorps: true });
-        add(byId.get('cossack-squat'), true, { role: 'force', poidsDuCorps: true });
-      }
-      notes.push(ctx.kettlebellOk
+      const forces = tirer(ctx.kettlebellOk ? FORCE_KB : FORCE_PDC, 2);
+      for (const e of forces) add(e, true, { role: 'force', poidsDuCorps: !ctx.kettlebellOk });
+      if (forces.length) notes.push(ctx.kettlebellOk
         ? `Force en fin d'amplitude : séance ${ctx.forceSemaine + 1} sur 2 cette semaine.`
         : `Force en fin d'amplitude au poids du corps${ctx.jambesLourdes ? ' (jambes lourdes récemment)' : ''}.`);
     }
   }
-  if (ctx.objectif === 'mob' && ctx.passif && input.duree >= 8) add(byId.get('9090-passif'));
+  if (ctx.objectif === 'mob' && ctx.passif && input.duree >= 8 && ctx.doseFaite < 15) {
+    // une tenue passive en rotation externe, en alternant les positions
+    const tenues = library.filter((e) => e.rotExt && e.t === 'stat' && e.z.includes('hanches') && !e.actif && (e.id === '9090-passif' || admissible(e, ctx))).map((e) => e.id);
+    for (const e of tirer(tenues, 1)) add(e);
+  }
   while (fixes.length > maxEx && optionnels.length) {
     const b = optionnels.pop();
     fixes.splice(fixes.indexOf(b), 1);
@@ -372,8 +393,9 @@ export function alternatives(session, uidBloc, library) {
   const pris = new Set(session.blocks.map((x) => x.exId));
   return library.filter((a) => {
     if (pris.has(a.id) || a.interne) return false;
-    if (b.role === 'ouverture' || b.role === 'cloture' || b.role === 'liftoff') return a.role === b.role && respecteContraintes(a, ctx);
-    if (b.role === 'force') return a.t === 'force' && !a.role && respecteContraintes(a, ctx) && (ctx.objectif === 'mob') && a.z.some((z) => b.z.includes(z));
+    if (b.role === 'ouverture' || b.role === 'cloture') return a.role === b.role && respecteContraintes(a, ctx);
+    if (b.role === 'liftoff') return LIFTOFFS.includes(a.id) && respecteContraintes(a, ctx);
+    if (b.role === 'force') return [...FORCE_KB, ...FORCE_PDC].includes(a.id) && respecteContraintes(a, ctx);
     return admissible(a, ctx) && a.t === ex.t && a.z.some((z) => ex.z.includes(z));
   }).sort((x, y) => (y.z[0] === ex.z[0]) - (x.z[0] === ex.z[0]) || y.p - x.p);
 }
@@ -390,8 +412,7 @@ export function remplacer(session, uidBloc, library) {
   if (neufs.length) alts = neufs; else if (!alts.length) return null;
   const ctx = { ...session.ctx, facteur: 1 };
   for (const a of alts) {
-    const nb = bloc(a, { role: ancien.role === 'force' ? null : ancien.role, essais: neufs.length ? essais : [], douleur: !!(ctx.douleur && a.z.includes(ctx.douleur.zone)) });
-    if (ancien.role === 'force') nb.role = 'force';
+    const nb = bloc(a, { role: ancien.role, essais: neufs.length ? essais : [], douleur: !!(ctx.douleur && a.z.includes(ctx.douleur.zone)) });
     const blocks = session.blocks.map((x, j) => (j === i ? nb : x)).map((x) => ({ ...x, steps: x.steps.map((s) => ({ ...s })) }));
     const res = ajusterDurees(blocks, ctx, byId, session.duree * 60, 16);
     if (res.r === 'ok') {
