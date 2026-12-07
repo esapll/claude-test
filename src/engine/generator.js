@@ -1,7 +1,7 @@
 // Générateur de séance : sélectionne les exercices selon le profil, les règles
 // de coaching et l'historique, puis ajuste les durées pour tomber pile.
 import { bornesEtape, nominalEtape, remplir, TRANSITION, nbTransitions, dureeTotale } from './durations.js';
-import { minutesRotExtSemaine, seancesForceSemaine, usagesRecents, OBJECTIFS, labelZone, FORCE_KB, FORCE_PDC, LIFTOFFS } from './stats.js';
+import { minutesRotExtSemaine, seancesForceSemaine, usagesRecents, OBJECTIFS, labelZone, FORCE_KB, FORCE_PDC, LIFTOFFS, OUVERTURES } from './stats.js';
 import { iso } from './dates.js';
 
 export { OBJECTIFS };
@@ -197,6 +197,9 @@ function rang(b, ctx) {
   return 60;
 }
 
+// L'exercice tel qu'utilisé dans le bloc (le rôle du bloc, ex. ouverture, prime).
+const exDuBloc = (b, byId) => { const ex = byId.get(b.exId); return b.role && ex && ex.role !== b.role ? { ...ex, role: b.role } : ex; };
+
 function unites(b, ctx, byId, facteur) {
   if (b.kind === 'protocole') {
     const [dP, , , gP] = b.steps;
@@ -205,7 +208,7 @@ function unites(b, ctx, byId, facteur) {
       ...b.steps.filter((s) => s.part !== 'passif').map((s) => ({ kind: 'single', step: s, min: s.sec, max: s.sec })),
     ];
   }
-  const ex = byId.get(b.exId);
+  const ex = exDuBloc(b, byId);
   const [mn, mx0] = bornesEtape(ex, ctx);
   const mx = ex.t === 'roll' ? mx0 : Math.max(mn, Math.round((mx0 * facteur) / 5) * 5);
   if (b.steps.length === 1) return [{ kind: 'single', step: b.steps[0], min: mn, max: mx }];
@@ -239,7 +242,7 @@ export function ajusterDurees(blocks, ctx, byId, budgetSec, facteurMax = 1) {
 function nominal(blocks, ctx, byId) {
   let t = 0;
   for (const b of blocks) {
-    const ex = byId.get(b.exId);
+    const ex = exDuBloc(b, byId);
     for (const s of b.steps) t += (s.chain ? s.sec : s.sec || nominalEtape(ex, ctx)) + (s.chain ? 0 : TRANSITION);
   }
   return t;
@@ -266,18 +269,19 @@ export function generer(input, library, journal = [], opts = {}) {
     if (opt) optionnels.push(b);
     return b;
   };
-  const ritualSoir = !ctx.activation && (ctx.passif || ctx.objectif === 'relax');
-  if (ritualSoir) {
-    add(byId.get('respiration-ventrale'), false);
-    const mur = byId.get('jambes-au-mur');
-    add(respecteContraintes(mur, ctx) ? mur : byId.get('respiration-jambes-surelevees'), false);
-  }
-  const douleurHanche = ctx.douleur && ['hanches', 'jambes'].includes(ctx.douleur.zone);
   // Tirage d'exercices dans une liste, en écartant les plus récents (avec une part de hasard).
   const tirer = (ids, n) => ids.map((id) => byId.get(id))
     .filter((e) => e && respecteContraintes(e, ctx) && !(ctx.contraintes.sansFlexion && e.flexion))
     .map((e) => [e, penaliteRepetition(e.id, ctx) + 1.5 * rand()])
     .sort((a, b) => a[1] - b[1]).slice(0, n).map((x) => x[0]);
+  const ritualSoir = !ctx.activation && (ctx.passif || ctx.objectif === 'relax');
+  if (ritualSoir) {
+    const [ouv] = tirer(OUVERTURES, 1);
+    add(ouv || byId.get('respiration-ventrale'), false, { role: 'ouverture' });
+    const mur = byId.get('jambes-au-mur');
+    add(respecteContraintes(mur, ctx) ? mur : byId.get('respiration-jambes-surelevees'), false);
+  }
+  const douleurHanche = ctx.douleur && ['hanches', 'jambes'].includes(ctx.douleur.zone);
   if (ctx.objectif === 'mob' && !ctx.passif) {
     // règle 5 : protocole 90/90 tant que la dose hebdomadaire (15 min) n'est pas atteinte
     if (input.duree >= 10 && !douleurHanche && ctx.doseFaite < 15) {
@@ -393,7 +397,8 @@ export function alternatives(session, uidBloc, library) {
   const pris = new Set(session.blocks.map((x) => x.exId));
   return library.filter((a) => {
     if (pris.has(a.id) || a.interne) return false;
-    if (b.role === 'ouverture' || b.role === 'cloture') return a.role === b.role && respecteContraintes(a, ctx);
+    if (b.role === 'ouverture') return OUVERTURES.includes(a.id) && respecteContraintes(a, ctx);
+    if (b.role === 'cloture') return a.role === b.role && respecteContraintes(a, ctx);
     if (b.role === 'liftoff') return LIFTOFFS.includes(a.id) && respecteContraintes(a, ctx);
     if (b.role === 'force') return [...FORCE_KB, ...FORCE_PDC].includes(a.id) && respecteContraintes(a, ctx);
     return admissible(a, ctx) && a.t === ex.t && a.z.some((z) => ex.z.includes(z));

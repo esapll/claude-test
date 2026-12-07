@@ -59,6 +59,8 @@ export function minutesRotExtSemaine(journal, library, date) {
 export const FORCE_KB = ['goblet-squat-tenu', 'cossack-leste', 'loaded-pigeon', 'video-papillon-charge',
   'video-enjambement-chevalier', 'video-jambe-tendue-obstacle-assis', 'video-fente-mur-charge'];
 export const FORCE_PDC = ['yogi-squat', 'cossack-squat', 'goddess-squat', 'deep-split-squat', 'hip-airplane', 'video-side-kick'];
+// Ouvertures calmes du rituel du soir (respiration ou mouvement lent calé sur le souffle).
+export const OUVERTURES = ['respiration-ventrale', 'chat-vache-lent', 'roulements-d-epaules', 'genoux-poitrine-berce'];
 // Variantes du lift-off (rotation externe active, D 25 s / G 40 s).
 export const LIFTOFFS = ['90-90-lift-off-genou-avant', 'video-rotation-90-90-decollement', '90-to-90-hip-external-rotations'];
 

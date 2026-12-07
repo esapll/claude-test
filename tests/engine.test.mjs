@@ -5,7 +5,7 @@ import donnees from '../src/data/donnees-initiales.js';
 import { generer, remplacer, rng } from '../src/engine/generator.js';
 import { deroule, dureeDeroule, resumeSeance } from '../src/engine/timeline.js';
 import { dureeTotale, TRANSITION } from '../src/engine/durations.js';
-import { objectifKey, tableauDeBord, serieSemaines, bilanMensuel, compteParExercice, FORCE_KB } from '../src/engine/stats.js';
+import { objectifKey, tableauDeBord, serieSemaines, bilanMensuel, compteParExercice, FORCE_KB, OUVERTURES } from '../src/engine/stats.js';
 import { scoresTest } from '../src/engine/scoring.js';
 import { TESTS } from '../src/data/tests.js';
 
@@ -85,7 +85,8 @@ test('aucun exercice actif le soir (hors activation avant sport), ouverture et c
       assert.notEqual(ex.t, 'force');
       assert.notEqual(ex.materiel, 'kettlebell');
     }
-    assert.equal(s.blocks[0].exId, 'respiration-ventrale');
+    assert.equal(s.blocks[0].role, 'ouverture');
+    assert.ok(OUVERTURES.includes(s.blocks[0].exId), s.blocks[0].exId);
     assert.ok(['jambes-au-mur', 'respiration-jambes-surelevees'].includes(s.blocks.at(-1).exId));
   }
 });
@@ -301,4 +302,17 @@ test('variété : séances enchaînées et bouton « Autre »', () => {
   const ida = a.blocks.map((b) => b.exId);
   const b = generer({ objectif: 'post', moment: 'matin', duree: 12, eviter: ida }, BIBLIOTHEQUE, [], { seed: 1 });
   assert.ok(b.blocks.filter((x) => ida.includes(x.exId)).length <= 1);
+});
+
+test('ouverture du soir : variée et remplaçable', () => {
+  const vues = new Set();
+  for (let i = 0; i < 30; i++) vues.add(generer({ objectif: 'relax', moment: 'soir', duree: 10 }, BIBLIOTHEQUE, [], { seed: i }).blocks[0].exId);
+  assert.ok(vues.size >= 3, [...vues].join());
+  const s = generer({ objectif: 'relax', moment: 'soir', duree: 10 }, BIBLIOTHEQUE, [], { seed: 2 });
+  const r = remplacer(s, s.blocks[0].uid, BIBLIOTHEQUE);
+  assert.ok(r && r.blocks[0].exId !== s.blocks[0].exId && OUVERTURES.includes(r.blocks[0].exId));
+  assert.equal(r.blocks[0].role, 'ouverture');
+  assert.equal(dureeTotale(r.blocks), 600);
+  // l'ouverture garde ses bornes (45 s à 3 min) quel que soit l'exercice
+  for (const st of r.blocks[0].steps) assert.ok(st.sec >= 45 && st.sec <= 180, st.sec);
 });

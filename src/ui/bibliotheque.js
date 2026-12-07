@@ -4,7 +4,8 @@ import { ZONES, OBJ_BIBLIO, TYPES, MATERIELS, BIBLIOTHEQUE } from '../data/bibli
 import { analyserTexte, planImport, MODELE_CSV } from '../engine/importExercices.js';
 import { compteParExercice } from '../engine/stats.js';
 
-const filtres = { z: new Set(), o: new Set(), t: new Set(), q: '', perso: false };
+const filtres = { z: new Set(), o: new Set(), t: new Set(), q: '', perso: false, video: false };
+const estVideo = (e) => e.id.startsWith('video-');
 const estPerso = (e) => e.id.startsWith('perso-');
 
 export function render(root) {
@@ -29,6 +30,7 @@ export function render(root) {
       && (!filtres.o.size || e.o.some((o) => filtres.o.has(o)))
       && (!filtres.t.size || filtres.t.has(e.t))
       && (!filtres.perso || estPerso(e))
+      && (!filtres.video || estVideo(e))
       && (!q || e.n.toLowerCase().includes(q)))
       .sort((a, b) => (b.p - a.p) || a.n.localeCompare(b.n, 'fr'));
     fill(compteur, `${items.length} exercice${items.length > 1 ? 's' : ''}`,
@@ -70,6 +72,8 @@ export function render(root) {
     groupe('Type', 't', TYPES),
     h('div', { class: 'chips' }, chip(`Mes ajouts (${state.exercicesPerso.length})`, filtres.perso, (e) => {
       filtres.perso = !filtres.perso; e.currentTarget.setAttribute('aria-pressed', filtres.perso); dessinerListe();
+    }, { sm: true }), chip(`Vidéos (${bibliotheque().filter(estVideo).length})`, filtres.video, (e) => {
+      filtres.video = !filtres.video; e.currentTarget.setAttribute('aria-pressed', filtres.video); dessinerListe();
     }, { sm: true })),
     compteur, liste,
   );
