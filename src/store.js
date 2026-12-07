@@ -7,12 +7,12 @@ import { scoresTest } from './engine/scoring.js';
 import { fusionner, CLES_SYNC } from './engine/fusion.js';
 
 const DB = 'coach-mobilite', STORE = 'kv', VERSION = 1;
-const CLES = ['journal', 'tests', 'gowod', 'exercicesPerso', 'reglages', 'meta', 'presets', 'derniereSeance', 'supprimes', 'sync'];
+const CLES = ['journal', 'tests', 'gowod', 'exercicesPerso', 'reglages', 'meta', 'presets', 'derniereSeance', 'supprimes', 'sync', 'recents'];
 
 export const state = {
   journal: [], tests: [], gowod: [], exercicesPerso: [],
   reglages: { seancesParSemaine: 3, minutesParMois: 120, bips: true, volume: 0.5 },
-  meta: {}, presets: [], derniereSeance: null,
+  meta: {}, presets: [], derniereSeance: null, recents: [],
   supprimes: {}, // pierres tombales { id: horodatage } pour propager les suppressions
   sync: {},      // { token, gistId, derniere, etat, erreur } : propre à l'appareil, jamais exporté
 };
@@ -149,7 +149,7 @@ export async function importer(obj) {
 export async function reinitialiser() {
   const now = Date.now();
   for (const k of ['journal', 'tests', 'exercicesPerso']) for (const x of state[k]) if (x.source !== 'import') state.supprimes[x.id] = now;
-  state.tests = []; state.exercicesPerso = []; state.presets = []; state.derniereSeance = null;
+  state.tests = []; state.exercicesPerso = []; state.presets = []; state.derniereSeance = null; state.recents = [];
   importInitial();
-  await sauver('journal', 'tests', 'gowod', 'exercicesPerso', 'presets', 'derniereSeance', 'meta', 'supprimes');
+  await sauver('journal', 'tests', 'gowod', 'exercicesPerso', 'presets', 'derniereSeance', 'meta', 'supprimes', 'recents');
 }

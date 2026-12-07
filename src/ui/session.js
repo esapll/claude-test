@@ -23,10 +23,12 @@ export function preparer(params) {
   return regenerer();
 }
 
-export function regenerer() {
+/** Construit une séance. `autre` : écarte les exercices de la proposition affichée. */
+export function regenerer(autre = false) {
   const p = courant.params || (courant.params = paramsParDefaut());
+  const eviter = autre && courant.session ? courant.session.blocks.map((b) => b.exId) : [];
   try {
-    courant.session = generer({ ...p, date: iso(), priorites: prioritesActuelles() }, bibliotheque(), state.journal);
+    courant.session = generer({ ...p, date: iso(), priorites: prioritesActuelles(), recents: state.recents || [], eviter }, bibliotheque(), state.journal);
   } catch (e) {
     console.error(e);
     courant.session = null;
@@ -45,9 +47,10 @@ export function remplacerBloc(uid) {
 export async function memoriserLancement() {
   const p = courant.params;
   state.derniereSeance = courant.session;
+  state.recents = [courant.session.blocks.map((b) => b.exId), ...(state.recents || [])].slice(0, 5);
   state.reglages.derniersParams = { duree: p.duree };
   const cle = (x) => `${x.objectif}|${x.duree}|${Object.keys(x.contraintes || {}).filter((k) => x.contraintes[k]).sort().join(',')}`;
   const preset = { objectif: p.objectif, duree: p.duree, contraintes: { ...p.contraintes } };
   state.presets = [preset, ...state.presets.filter((x) => cle(x) !== cle(preset))].slice(0, 4);
-  try { await sauver('derniereSeance', 'reglages', 'presets'); } catch (e) { console.warn(e); }
+  try { await sauver('derniereSeance', 'reglages', 'presets', 'recents'); } catch (e) { console.warn(e); }
 }

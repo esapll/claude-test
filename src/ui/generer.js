@@ -98,7 +98,7 @@ export function render(root, query) {
     fill(apercu, 
       h('div', { class: 'between' },
         h('div', {}, h('h2', {}, OBJECTIFS[s.params.objectif].court), h('p', { class: 'muted small' }, `${s.duree} min pile · ${nb} exercices · ${s.params.moment}`)),
-        h('button', { class: 'btn small', onclick: () => maj(() => {}) }, icon('swap'), 'Autre')),
+        h('button', { class: 'btn small', onclick: () => { regenerer(true); dessinerApercu(); } }, icon('swap'), 'Autre')),
       s.alertes.map((a) => h('div', { class: 'alert', role: 'alert' }, a)),
       s.notes.length ? h('div', { class: 'note stack' }, s.notes.map((n) => h('p', {}, n))) : null,
       h('ol', { class: 'list', style: { listStyle: 'none', padding: 0, margin: 0 } }, s.blocks.map((b, i) => blocVue(b, i))),
