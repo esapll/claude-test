@@ -9,7 +9,7 @@ export const ZONES = {
   hanches: 'Hanches', dos: 'Dos', thorax: 'Thorax', epaules: 'Épaules', cou: 'Cou',
   jambes: 'Jambes', post: 'Chaîne post.', bras: 'Bras', global: 'Global',
 };
-export const OBJ_BIBLIO = { relax: 'Relaxation', mob: 'Mobilité', post: 'Post-séance' };
+export const OBJ_BIBLIO = { reveil: 'Réveil', relax: 'Relaxation', mob: 'Mobilité', post: 'Post-séance' };
 export const TYPES = { dyn: 'Dynamique', stat: 'Statique', roll: 'Rouleau', force: 'Force + mobilité' };
 export const MATERIELS = { aucun: 'Aucun', rouleau: 'Rouleau', kettlebell: 'Kettlebell', mur: 'Mur', banc: 'Banc / marche' };
 
@@ -166,6 +166,26 @@ function pick(o, keys) {
 }
 
 export const BIBLIOTHEQUE_IMPORTEE = donnees.bibliotheque.map((e) => enrich(e));
+// Routine « 6 minutes par jour » (vidéo jeremyfunctionalfit), 1 min par exercice.
+const REVEIL = [
+  { id: 'marche-genoux-hauts', n: 'Marche sur place genoux hauts', z: ['hanches', 'jambes'], o: ['reveil', 'mob'], t: 'dyn', actif: true, activation: ['course'], k: 'genoux hauts', cibles: ['flechisseurs', 'fessiers'],
+    c: "Debout, mains sur les hanches. Monte un genou au-dessus de la hanche, repose, alterne. Buste grand, appui stable sur la jambe d'appui, rythme lent." },
+  { id: 'cercles-epaules-arriere', n: "Grands cercles d'épaules vers l'arrière", z: ['epaules', 'thorax'], o: ['reveil', 'mob'], t: 'dyn', k: "cercles d'épaules", cibles: ['hautdos'],
+    c: "Debout, bras tendus et relâchés. Grands cercles vers l'arrière, en ouvrant la poitrine. Amplitude croissante, sans cambrer." },
+  { id: 'squat-rotation-t', n: 'Squat profond + rotation en T', z: ['hanches', 'thorax', 'jambes'], o: ['reveil', 'mob'], t: 'dyn', actif: true, activation: ['velo', 'course'], k: 'rotation en t', cibles: ['adducteurs', 'chevilles', 'hautdos'],
+    c: "Descends en squat profond, pieds larges. Pose une main au sol entre les pieds et ouvre l'autre bras vers le plafond en suivant du regard. Alterne les côtés." },
+  { id: 'ecart-assis-pieds', n: 'Écart assis, mains vers chaque pied', z: ['post', 'hanches'], o: ['reveil', 'mob', 'post'], t: 'dyn', flexion: true, k: 'écart assis', cibles: ['ischios', 'adducteurs'],
+    c: "Assis jambes écartées et tendues. Glisse les mains vers un pied, reviens au centre, puis vers l'autre pied. Expire en allant loin, sans forcer." },
+  { id: 'spiderman-climbers', n: 'Spider-Man climbers', z: ['hanches', 'epaules'], o: ['reveil', 'mob'], t: 'dyn', actif: true, activation: ['course', 'velo'], k: 'spider', cibles: ['flechisseurs', 'adducteurs'],
+    c: "En planche haute, amène un pied à l'extérieur de la main, hanche basse, puis reviens et change. Épaules au-dessus des mains, rythme contrôlé." },
+];
+export const BIBLIOTHEQUE_REVEIL = REVEIL.map((e) => enrich(e, 'Vidéo Instagram (jeremyfunctionalfit)'));
+
+// Routines fixes : enchaînement imposé, durées ajustées pour tomber pile.
+export const ROUTINES = [
+  { id: 'reveil-6', nom: 'Réveil 6 min', objectif: 'reveil', duree: 6, moment: 'matin', exercices: REVEIL.map((e) => e.id) },
+];
+
 export const BIBLIOTHEQUE_COACH = COACH.map((e) => enrich(e, 'Coach Mobilité'));
 // Fiches tirées de vidéos (exercices-complementaires.json), avec quelques ajustements du coach.
 const AJUSTEMENTS_VIDEO = {
@@ -177,7 +197,13 @@ export const BIBLIOTHEQUE_VIDEO = complementaires.exercices.map((f) => {
   const ex = depuisFiche(f).ex;
   return enrich({ ...ex, ...(AJUSTEMENTS_VIDEO[ex.id] || {}), k: (AJUSTEMENTS_VIDEO[ex.id]?.n || ex.n).toLowerCase() }, ex.s);
 });
-export const BIBLIOTHEQUE = [...BIBLIOTHEQUE_IMPORTEE, ...BIBLIOTHEQUE_COACH, ...BIBLIOTHEQUE_VIDEO];
+// Exercices existants qui conviennent aussi à l'activation matinale (debout ou à 4 pattes, doux et dynamiques).
+const AUSSI_REVEIL = ['chat-vache-lent', 'thread-the-needle', 'roulements-d-epaules', 'rotation-douce-du-cou', 'cobra-to-prayer',
+  'full-t-hip-opener', 'cercles-de-hanches-a-4-pattes', 'hip-cars', 'alternating-high-knee', 'torso-twist-debout', 'leg-swings',
+  'worlds-greatest-stretch', 'fente-basse-dynamique', 'open-book', 'cercles-chevilles', 'cossack-squat', 'glute-bridge-on-heels',
+  'rotation-thoracique-a-4-pattes-main-derriere-la-tete', 'forearms-active-stretch'];
+export const BIBLIOTHEQUE = [...BIBLIOTHEQUE_IMPORTEE, ...BIBLIOTHEQUE_COACH, ...BIBLIOTHEQUE_REVEIL, ...BIBLIOTHEQUE_VIDEO]
+  .map((e) => (AUSSI_REVEIL.includes(e.id) && !e.o.includes('reveil') ? { ...e, o: ['reveil', ...e.o] } : e));
 
 /** Normalise un exercice ajouté à la main. */
 export function exercicePerso(e) {

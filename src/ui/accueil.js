@@ -3,8 +3,10 @@ import { state, dernierTest } from '../store.js';
 import { tableauDeBord, OBJECTIFS } from '../engine/stats.js';
 import { iso, lastSundayOfMonth, monthKey, labelDate, momentFromHour } from '../engine/dates.js';
 import { preparer } from './session.js';
+import { ROUTINES } from '../data/bibliotheque.js';
 
 const DEFAUTS = [
+  { objectif: 'reveil', duree: 8, contraintes: {} },
   { objectif: 'relax', duree: 12, contraintes: { sansRouleau: true } },
   { objectif: 'mob', duree: 15, contraintes: {} },
   { objectif: 'relax', duree: 10, contraintes: {} },
@@ -40,6 +42,11 @@ export function render(root) {
     location.hash = '#/generer';
   };
 
+  const lancerRoutine = (r) => {
+    preparer({ objectif: r.objectif || 'mob', duree: r.duree, contraintes: {}, moment: r.moment || momentFromHour(), routine: r.exercices, routineNom: r.nom });
+    location.hash = '#/generer';
+  };
+
   root.append(h('div', { class: 'screen' },
     h('div', { class: 'hero' },
       h('div', {}, h('p', { class: 'muted' }, `${salut} Etienne`), h('h1', {}, 'Ton coach mobilité')),
@@ -71,6 +78,12 @@ export function render(root) {
       h('div', { class: 'express' }, express.map((p) => h('button', { type: 'button', onclick: () => lancerExpress(p) },
         h('strong', {}, OBJECTIFS[p.objectif].court),
         h('span', {}, [`${p.duree} min`, ...Object.keys(p.contraintes || {}).filter((k) => p.contraintes[k]).map((k) => LIB_C[k])].join(' · ')))))),
+
+    h('section', { class: 'stack' },
+      h('h2', {}, 'Routines'),
+      h('div', { class: 'express' }, ROUTINES.map((r) => h('button', { type: 'button', onclick: () => lancerRoutine(r) },
+        h('strong', {}, r.nom),
+        h('span', {}, `${r.exercices.length} exercices enchaînés`))))),
 
     h('section', { class: 'links' },
       h('a', { href: '#/bilan' }, icon('chart'), 'Bilan du mois'),

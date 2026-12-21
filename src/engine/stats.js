@@ -2,6 +2,7 @@
 import { weekStart, weekEnd, addDays, monthKey, monthStart, monthEnd, inRange, parse, iso } from './dates.js';
 
 export const OBJECTIFS = {
+  reveil: { label: 'Activation matinale', court: 'Réveil' },
   relax: { label: 'Relaxation / avant le coucher', court: 'Relaxation' },
   mob: { label: 'Amélioration de la mobilité', court: 'Mobilité' },
   post: { label: 'Post-séance de sport', court: 'Post-séance' },
@@ -13,6 +14,7 @@ export const OBJECTIFS = {
 export function objectifKey(label = '') {
   const l = label.toLowerCase();
   if (l.includes('relax')) return 'relax';
+  if (l.includes('réveil') || l.includes('reveil') || l.includes('matinal')) return 'reveil';
   if (l.includes('course')) return 'course';
   if (l.includes('vélo') || l.includes('velo')) return 'velo';
   if (l.includes('post')) return 'post';

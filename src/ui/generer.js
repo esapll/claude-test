@@ -41,6 +41,9 @@ export function render(root, query) {
     const wodLu = sport.type === 'crossfit' && sport.wod ? analyseWod(sport.wod) : null;
 
     fill(form, 
+      p.routine ? h('div', { class: 'note between' },
+        h('p', {}, h('strong', {}, p.routineNom || 'Routine'), ' : exercices et ordre fixes, seules les durées s\'adaptent.'),
+        h('button', { class: 'btn small ghost', onclick: () => maj(() => { p.routine = null; p.routineNom = null; }) }, 'Quitter')) : null,
       h('section', { class: 'card stack' },
         h('div', { class: 'between' }, h('span', { class: 'label' }, 'Durée'), dureeVal),
         range,
@@ -48,7 +51,7 @@ export function render(root, query) {
       ),
       h('section', { class: 'stack' },
         h('span', { class: 'label' }, 'Objectif'),
-        h('div', { class: 'chips' }, Object.entries(OBJECTIFS).map(([k, o]) => chip(o.label, p.objectif === k, () => maj(() => { p.objectif = k; })))),
+        h('div', { class: 'chips' }, Object.entries(OBJECTIFS).map(([k, o]) => chip(o.label, p.objectif === k, () => maj(() => { p.objectif = k; p.routine = null; p.routineNom = null; })))),
       ),
       h('section', { class: 'stack' },
         h('div', { class: 'between' }, h('span', { class: 'label' }, 'Moment'), h('span', { class: 'tiny faint' }, 'déduit de l\'heure')),
@@ -97,7 +100,7 @@ export function render(root, query) {
     const nb = s.blocks.length;
     fill(apercu, 
       h('div', { class: 'between' },
-        h('div', {}, h('h2', {}, OBJECTIFS[s.params.objectif].court), h('p', { class: 'muted small' }, `${s.duree} min pile · ${nb} exercices · ${s.params.moment}`)),
+        h('div', {}, h('h2', {}, s.params.routineNom || OBJECTIFS[s.params.objectif].court), h('p', { class: 'muted small' }, `${s.duree} min pile · ${nb} exercices · ${s.params.moment}`)),
         h('button', { class: 'btn small', onclick: () => { regenerer(true); dessinerApercu(); } }, icon('swap'), 'Autre')),
       s.alertes.map((a) => h('div', { class: 'alert', role: 'alert' }, a)),
       s.notes.length ? h('div', { class: 'note stack' }, s.notes.map((n) => h('p', {}, n))) : null,

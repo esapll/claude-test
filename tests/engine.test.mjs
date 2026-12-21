@@ -316,3 +316,37 @@ test('ouverture du soir : variée et remplaçable', () => {
   // l'ouverture garde ses bornes (45 s à 3 min) quel que soit l'exercice
   for (const st of r.blocks[0].steps) assert.ok(st.sec >= 45 && st.sec <= 180, st.sec);
 });
+
+test('routine Réveil 6 min : exercices et ordre fixes, durée exacte', async () => {
+  const { ROUTINES } = await import('../src/data/bibliotheque.js');
+  const r = ROUTINES.find((x) => x.id === 'reveil-6');
+  for (const id of r.exercices) assert.ok(byId.get(id), id);
+  for (const duree of [5, 6, 8, 10, 15]) {
+    const s = generer({ objectif: r.objectif, moment: 'matin', duree, routine: r.exercices }, BIBLIOTHEQUE, [], { seed: duree });
+    assert.deepEqual(s.blocks.map((b) => b.exId), r.exercices);
+    assert.equal(dureeTotale(s.blocks), duree * 60);
+    assert.equal(dureeDeroule(deroule(s)), duree * 60);
+  }
+  // à 6 min, chaque exercice dure environ 1 min
+  const s6 = generer({ objectif: r.objectif, moment: 'matin', duree: 6, routine: r.exercices }, BIBLIOTHEQUE, [], { seed: 1 });
+  for (const b of s6.blocks) assert.ok(b.steps[0].sec >= 55 && b.steps[0].sec <= 70, `${b.nom} ${b.steps[0].sec}`);
+});
+
+test('activation matinale : mouvements doux et variés, sans tenue ni charge', () => {
+  const vus = new Map();
+  for (let i = 0; i < 60; i++) {
+    for (const duree of [5, 8, 12, 20]) {
+      const s = generer({ objectif: 'reveil', moment: 'matin', duree }, BIBLIOTHEQUE, [], { seed: i * 31 + duree });
+      assert.equal(dureeTotale(s.blocks), duree * 60);
+      for (const b of s.blocks) {
+        assert.equal(b.t, 'dyn', b.nom);
+        assert.ok(byId.get(b.exId).o.includes('reveil'), b.nom);
+        vus.set(b.exId, (vus.get(b.exId) || 0) + 1);
+      }
+      assert.ok(!s.notes.some((n) => n.startsWith('Rotation externe')));
+    }
+  }
+  assert.ok(vus.size >= 18, `${vus.size} exercices`);
+  // les 5 exercices de la vidéo y apparaissent tous
+  for (const id of ['marche-genoux-hauts', 'cercles-epaules-arriere', 'squat-rotation-t', 'ecart-assis-pieds', 'spiderman-climbers']) assert.ok(vus.get(id) > 5, `${id} ${vus.get(id) || 0}`);
+});

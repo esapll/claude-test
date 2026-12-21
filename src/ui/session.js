@@ -48,6 +48,10 @@ export async function memoriserLancement() {
   const p = courant.params;
   state.derniereSeance = courant.session;
   state.recents = [courant.session.blocks.map((b) => b.exId), ...(state.recents || [])].slice(0, 5);
+  if (p.routine) { // une routine fixe ne devient pas un raccourci « séance express »
+    try { await sauver('derniereSeance', 'recents'); } catch (e) { console.warn(e); }
+    return;
+  }
   state.reglages.derniersParams = { duree: p.duree };
   const cle = (x) => `${x.objectif}|${x.duree}|${Object.keys(x.contraintes || {}).filter((k) => x.contraintes[k]).sort().join(',')}`;
   const preset = { objectif: p.objectif, duree: p.duree, contraintes: { ...p.contraintes } };

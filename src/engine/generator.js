@@ -62,6 +62,7 @@ export const ZONES_TEST_VERS_BIBLIO = {
 export function contexte(input, library, journal = []) {
   const objectif = input.objectif;
   const activation = objectif === 'course' || objectif === 'velo';
+  const reveil = objectif === 'reveil';
   const moment = input.moment || 'matin';
   const passif = moment === 'soir' && !activation; // règle 2
   const c = { ...(input.contraintes || {}) };
@@ -72,7 +73,7 @@ export function contexte(input, library, journal = []) {
   const priorites = (input.priorites || []).flatMap((p) =>
     (ZONES_TEST_VERS_BIBLIO[p.zone] || [p.zone]).map((z) => ({ zone: z, cote: p.cote || null, source: p.zone })));
   return {
-    objectif, activation, moment, passif, date, contraintes: c,
+    objectif, activation, reveil, moment, passif, date, contraintes: c,
     douleur: input.douleur && input.douleur.zone ? input.douleur : null,
     sport, zonesSport: cs.zones, ciblesSport: cs.cibles, lectureSport: cs.lu || [],
     jambesLourdes,
@@ -112,6 +113,8 @@ export function admissible(ex, ctx) {
   switch (ctx.objectif) {
     case 'course': case 'velo':
       return (ex.activation || []).includes(ctx.objectif) && (ex.t === 'dyn' || ex.t === 'force'); // règle 8
+    case 'reveil': // activation matinale : du mouvement doux, sans tenue longue ni charge
+      return o.includes('reveil') && ex.t === 'dyn';
     case 'relax':
       return o.includes('relax') && ex.t !== 'force' && !ex.actif;
     case 'post':
@@ -135,23 +138,25 @@ export function penaliteRepetition(id, ctx) {
 
 function score(ex, ctx, choisis, rand) {
   let s = 1 + 2.2 * rand();
-  if (ex.p) s += 1;
-  if (ex.z.includes('hanches')) s += ctx.activation ? 0.3 : 1; // zone prioritaire du profil
+  if (ex.p) s += 0.5; // favori de l'historique, sans écraser les nouveautés
+  if (ex.z.includes('hanches')) s += ctx.activation || ctx.reveil ? 0.3 : 1; // zone prioritaire du profil
   for (const p of ctx.priorites) if (ex.z.includes(p.zone)) s += 1.5;
   for (const z of ctx.zonesSport) if (ex.z.includes(z)) s += 1;
   for (const c of ctx.ciblesSport) if ((ex.cibles || []).includes(c)) s += 2.5;
   if (ctx.douleur && ex.z.includes(ctx.douleur.zone)) s += 2;
   if (ctx.objectif === 'relax' && ex.t === 'stat') s += 0.5; // préférence statique pour la détente
   const nRot = choisis.filter((b) => b.rotExt).length;
-  if (ex.rotExt && !ctx.activation && ctx.doseFaite < 10) s += Math.max(0, 1.8 - 0.9 * nRot); // règle 5
+  if (ex.rotExt && !ctx.activation && !ctx.reveil && ctx.doseFaite < 10) s += Math.max(0, 1.8 - 0.9 * nRot); // règle 5
   if (ex.t === 'roll') s -= 0.5; // le rouleau n'est pas le levier principal
   s -= penaliteRepetition(ex.id, ctx); // varier d'une séance à l'autre
   const fam = famille(ex);
   for (const b of choisis) {
     if (fam && b.famille === fam) s -= 1.2;
-    const partage = ex.z.filter((z) => (b.z || []).includes(z));
-    for (const z of partage) s -= z === 'hanches' ? 0.55 : 0.9;
-    for (const c of ex.cibles || []) if ((b.cibles || []).includes(c)) s -= 0.6;
+    // pénalité proportionnelle à la part de l'exercice déjà couverte : un exercice qui
+    // touche plusieurs zones n'est pas désavantagé par un seul recoupement
+    const nz = Math.sqrt(ex.z.length), nc = Math.sqrt((ex.cibles || []).length || 1);
+    for (const z of ex.z) if ((b.z || []).includes(z)) s -= (z === 'hanches' ? 0.55 : 0.9) / nz;
+    for (const c of ex.cibles || []) if ((b.cibles || []).includes(c)) s -= 0.6 / nc;
     if (b.t === ex.t && ex.t === 'roll') s -= 2;
   }
   return s;
@@ -259,6 +264,16 @@ export function generer(input, library, journal = [], opts = {}) {
   const maxEx = c.maxExercices ? Math.max(2, c.maxExercices) : Infinity;
   const alertes = [], notes = [];
 
+  // Routine fixe : exercices et ordre imposés, seules les durées s'ajustent.
+  if (input.routine && input.routine.length) {
+    const blocks = input.routine.map((id) => byId.get(id)).filter(Boolean).map((e) => bloc(e));
+    const res = ajusterDurees(blocks, ctx, byId, budget, 16);
+    if (res.r !== 'ok') throw new Error(`Impossible d'ajuster la routine (${res.r})`);
+    ctx.facteur = res.facteur;
+    notes.push(`Routine fixe : ${blocks.length} exercices enchaînés, environ ${Math.round((budget - TRANSITION * nbTransitions(blocks)) / blocks.length)} s chacun.`);
+    return { id: 's' + Date.now().toString(36), creeLe: new Date().toISOString(), seed, params: JSON.parse(JSON.stringify(input)), ctx, duree: input.duree, blocks, alertes, notes, totalSec: dureeTotale(blocks) };
+  }
+
   // Blocs imposés (ouverture, protocole, force, clôture), du plus au moins indispensable.
   const fixes = [];
   const optionnels = [];
@@ -310,7 +325,7 @@ export function generer(input, library, journal = [], opts = {}) {
   // Candidats
   const dejaPris = new Set(fixes.map((b) => b.exId));
   const pool = library.filter((e) => !dejaPris.has(e.id) && admissible(e, ctx));
-  const rollMax = ctx.activation ? 0 : ctx.objectif === 'mob' ? 1 : 2;
+  const rollMax = ctx.activation || ctx.reveil ? 0 : ctx.objectif === 'mob' ? 1 : 2;
   const choisis = [];
   const scores = new Map();
   const meilleur = () => {
@@ -365,7 +380,7 @@ export function generer(input, library, journal = [], opts = {}) {
   if (ctx.lectureSport.length) notes.push('Adapté au sport : ' + ctx.lectureSport.join(' ; ') + '.');
   if (ctx.priorites.length) notes.push('Priorités du dernier test : ' + [...new Set(ctx.priorites.map((p) => labelZone(p.source) + (p.cote ? ' ' + p.cote : '')))].join(', ') + '.');
   const rotSec = secRotExt(blocks, byId);
-  if (!ctx.activation) notes.push(`Rotation externe de hanche : ${ctx.doseFaite} min cette semaine (objectif 10–15), cette séance en apporte ${Math.round(rotSec / 60 * 10) / 10} min.`);
+  if (!ctx.activation && !ctx.reveil) notes.push(`Rotation externe de hanche : ${ctx.doseFaite} min cette semaine (objectif 10–15), cette séance en apporte ${Math.round(rotSec / 60 * 10) / 10} min.`);
   if (ctx.passif) notes.push('Séance du soir : uniquement du passif, sans contraction ni charge.');
 
   return {
