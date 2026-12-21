@@ -85,7 +85,7 @@ export function render(root) {
         h('p', { class: 'tiny faint', style: { textAlign: 'center' } }, `Test réalisé en ${minutes} min`)),
       h('div', { class: 'card stack' },
         h('span', { class: 'label' }, 'Radar des 6 zones'),
-        radar(zones.map((z) => (z === 'chaine' ? 'Chaîne post.' : ZONES_TEST[z])), zones.map((z) => r.zones[z]), prec ? zones.map((z) => prec.zones[z]) : null),
+        radar(zones.map((z) => (z === 'chaine' ? 'Arr. jambes' : ZONES_TEST[z])), zones.map((z) => r.zones[z]), prec ? zones.map((z) => prec.zones[z]) : null),
         prec ? h('p', { class: 'tiny faint' }, 'Pointillés : test précédent.') : null),
       h('div', { class: 'card stack' },
         h('span', { class: 'label' }, 'Par zone'),

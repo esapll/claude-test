@@ -20,7 +20,8 @@ export function bornesEtape(ex, ctx) {
     case 'force': b = act ? [20, 45] : [30, 60]; break;
     default: b = act ? [30, 60] : [30, 90];
   }
-  if (ctx.douleur && ex.z.includes(ctx.douleur.zone) && ex.t !== 'roll') b = [b[0], Math.min(b[1], 60)];
+  if (ex.max) b = [Math.min(b[0], ex.max), Math.min(b[1], ex.max)]; // gainage : courte durée, bonne exécution
+  if ((ctx.douleurs || []).some((d) => ex.z.includes(d.zone)) && ex.t !== 'roll') b = [b[0], Math.min(b[1], 60)];
   return b;
 }
 

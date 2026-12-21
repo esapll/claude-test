@@ -189,7 +189,7 @@ body.timer-on #app { padding-bottom: calc(var(--safe-bottom) + 16px); }
 .ring .count b { font-family: 'Newsreader', serif; font-weight: 400; font-size: clamp(64px, 20vw, 104px); line-height: 1; font-variant-numeric: tabular-nums; }
 .ring .count span { color: var(--muted); font-size: 14px; margin-top: 6px; }
 .ring.transition .count span { color: var(--terre-text); }
-.timer .consigne { color: var(--muted); font-size: 15px; max-width: 46ch; min-height: 3em; }
+.timer .consigne { color: var(--muted); font-size: 15px; max-width: 46ch; min-height: 4.5em; }
 .timer .next { color: var(--terre-text); font-size: 15px; }
 .controls { display: flex; align-items: center; justify-content: center; gap: 22px; }
 .controls .icon-btn { width: 56px; height: 56px; border-radius: 50%; background: #1a130e; border-color: #2c2119; }
@@ -205,6 +205,22 @@ body.timer-on #app { padding-bottom: calc(var(--safe-bottom) + 16px); }
 .deroule li.cur { background: #2a1d14; color: var(--text); }
 .deroule li.tr.cur { background: #2a1610; color: var(--terre-text); }
 .fin { text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+/* ---------- Fiches et schémas ---------- */
+.fig .l { fill: none; stroke: var(--faint); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.fig .a { fill: none; stroke: #e8735a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fig .k { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.5; }
+.fig .k2 { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.dessin { width: 92px; flex: none; background: var(--bg); border-radius: 10px; padding: 2px; }
+.dessin.grand { width: 100%; max-width: 280px; margin: 0 auto; background: none; }
+.fiche p { max-width: 60ch; }
+.zone-mal { gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.duo { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.duo .ring { width: min(56vw, 27dvh, 340px); }
+.duo .ring .count b { font-size: clamp(48px, 15vw, 90px); }
+.dessin-minuteur { width: min(56vw, 24dvh, 300px); }
+.timer .center { gap: 6px; }
+[hidden] { display: none !important; }
 
 /* ---------- Test ---------- */
 .fig { width: 100%; max-width: 360px; height: auto; margin: 0 auto; display: block; }
@@ -269,5 +285,9 @@ table.data th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
   .express { grid-template-columns: repeat(3, 1fr); }
   .ring { width: min(56vh, 420px); }
   .timer .ex-name { font-size: 34px; }
+  .duo { flex-direction: row; justify-content: center; gap: 32px; }
+  .duo .ring { width: min(44vw, 48vh, 400px); }
+  .dessin-minuteur { width: min(40vw, 48vh, 360px); }
+  .dessin-minuteur .dessin.grand { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

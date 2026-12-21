@@ -4,14 +4,17 @@
 import donnees from './donnees-initiales.js';
 import complementaires from './exercices-complementaires.js';
 import { depuisFiche } from '../engine/importExercices.js';
+import { NOMS } from './noms.js';
+import { FICHES, devinerPosition } from './fiches.js';
+import { PILATES, FICHES_PILATES, AUSSI_GAINAGE } from './pilates.js';
 
 export const ZONES = {
   hanches: 'Hanches', dos: 'Dos', thorax: 'Thorax', epaules: 'Épaules', cou: 'Cou',
-  jambes: 'Jambes', post: 'Chaîne post.', bras: 'Bras', global: 'Global',
+  jambes: 'Jambes', post: 'Arrière des jambes', bras: 'Bras', tronc: 'Ventre, gainage', global: 'Global',
 };
-export const OBJ_BIBLIO = { reveil: 'Réveil', relax: 'Relaxation', mob: 'Mobilité', post: 'Post-séance' };
-export const TYPES = { dyn: 'Dynamique', stat: 'Statique', roll: 'Rouleau', force: 'Force + mobilité' };
-export const MATERIELS = { aucun: 'Aucun', rouleau: 'Rouleau', kettlebell: 'Kettlebell', mur: 'Mur', banc: 'Banc / marche' };
+export const OBJ_BIBLIO = { reveil: 'Réveil', relax: 'Détente', mob: 'Mobilité', post: 'Après le sport', gainage: 'Gainage et force' };
+export const TYPES = { dyn: 'En mouvement', stat: 'Position tenue', roll: 'Rouleau', force: 'Renforcement' };
+export const MATERIELS = { aucun: 'Aucun', rouleau: 'Rouleau', kettlebell: 'Kettlebell', mur: 'Mur', banc: 'Banc / marche', 'deux-charges': 'Deux charges' };
 
 export function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -36,7 +39,7 @@ const E = {
   'essuie-glaces': {},
   'genoux-poitrine': { flexion: true },
   'table inversée': { actif: true },
-  'travail du bassin': {},
+  'travail du bassin': { flexion: true },
   'pigeon': { cotes: true, rotExt: true, cibles: ['fessiers'] },
   'figure 4': { cotes: true, rotExt: true, cibles: ['fessiers'] },
   '90/90': { rotExt: true },
@@ -65,7 +68,7 @@ const E = {
   'jambes écartées': { flexion: true, cibles: ['ischios', 'adducteurs'] },
   'quadriceps sur le côté': { cotes: true, cibles: ['quadriceps', 'flechisseurs'] },
   'latéral assis': { cotes: true },
-  'rdl': { materiel: 'kettlebell', cotes: true, cibles: ['ischios'] },
+  'rdl': { flexion: true, materiel: 'kettlebell', cotes: true, cibles: ['ischios'] },
   'pogo': { materiel: 'banc', cotes: true, activation: ['course'], cibles: ['mollets', 'chevilles'] },
   'forearms': { cibles: ['poignets'] },
   'rouleau mollets': { materiel: 'rouleau', cotes: true, cibles: ['mollets'] },
@@ -81,10 +84,10 @@ const E = {
   'sumo squat': { cibles: ['adducteurs'] },
   'bulgare': { materiel: 'banc', cotes: true, cibles: ['mollets', 'quadriceps'] },
   'box jump': { materiel: 'banc' },
-  'pigeon dynamique': { cotes: true, rotExt: true, cibles: ['fessiers'] },
+  'pigeon dynamique': { flexion: true, cotes: true, rotExt: true, cibles: ['fessiers'] },
   'demi-grenouille': { cotes: true, rotExt: true },
-  'rotation lean': { cotes: true },
-  'hip airplane': { cotes: true, rotExt: true },
+  'rotation lean': { flexion: true, cotes: true },
+  'hip airplane': { flexion: true, cotes: true, rotExt: true },
   'rotation complète': { cotes: true, rotExt: true, actif: true },
   'lift-off': { cotes: true, rotExt: true, actif: true, role: 'liftoff' },
   'fente en extension': { cotes: true, cibles: ['flechisseurs'] },
@@ -155,7 +158,7 @@ function enrich(e, src) {
     n: e.n, z: e.z, o: e.o, t: e.t, s: e.s || src, c: e.c, p: !!e.p, k: e.k || '',
     materiel: 'aucun', cotes: false, actif: e.t === 'force', flexion: false, rotExt: false,
     activation: [], cibles: [], role: null, interne: false,
-    ...pick(e, ['materiel', 'materiels', 'cotes', 'actif', 'flexion', 'rotExt', 'activation', 'cibles', 'role', 'interne', 'url', 'niveau', 'muscles']),
+    ...pick(e, ['materiel', 'materiels', 'cotes', 'actif', 'flexion', 'rotExt', 'activation', 'cibles', 'role', 'interne', 'max', 'vo', 'url', 'niveau', 'muscles']),
     ...extra,
   };
 }
@@ -192,6 +195,8 @@ const AJUSTEMENTS_VIDEO = {
   'video-rotations-tete-ventre': { actif: false, o: ['relax', 'mob'] }, // mouvement très doux : possible le soir
   'video-grenouille-dynamique': { n: 'Grenouille dynamique sur les avant-bras', o: ['mob', 'relax'] }, // variante de l'exercice existant
   'video-fente-laterale-genoux': { o: ['mob', 'post'] },
+  'video-papillon-charge': { materiel: 'deux-charges' }, // une charge par cuisse : hors du matériel disponible
+  'video-rotation-90-90-decollement': { rotExt: false }, // décolle la jambe arrière : rotation interne
 };
 export const BIBLIOTHEQUE_VIDEO = complementaires.exercices.map((f) => {
   const ex = depuisFiche(f).ex;
@@ -202,10 +207,22 @@ const AUSSI_REVEIL = ['chat-vache-lent', 'thread-the-needle', 'roulements-d-epau
   'full-t-hip-opener', 'cercles-de-hanches-a-4-pattes', 'hip-cars', 'alternating-high-knee', 'torso-twist-debout', 'leg-swings',
   'worlds-greatest-stretch', 'fente-basse-dynamique', 'open-book', 'cercles-chevilles', 'cossack-squat', 'glute-bridge-on-heels',
   'rotation-thoracique-a-4-pattes-main-derriere-la-tete', 'forearms-active-stretch'];
-export const BIBLIOTHEQUE = [...BIBLIOTHEQUE_IMPORTEE, ...BIBLIOTHEQUE_COACH, ...BIBLIOTHEQUE_REVEIL, ...BIBLIOTHEQUE_VIDEO]
-  .map((e) => (AUSSI_REVEIL.includes(e.id) && !e.o.includes('reveil') ? { ...e, o: ['reveil', ...e.o] } : e));
+export const BIBLIOTHEQUE_PILATES = PILATES.map((e) => enrich(e, 'Pilates au sol'));
+export const BIBLIOTHEQUE = [...BIBLIOTHEQUE_IMPORTEE, ...BIBLIOTHEQUE_COACH, ...BIBLIOTHEQUE_REVEIL, ...BIBLIOTHEQUE_VIDEO, ...BIBLIOTHEQUE_PILATES]
+  .map((e) => (AUSSI_REVEIL.includes(e.id) && !e.o.includes('reveil') ? { ...e, o: ['reveil', ...e.o] } : e))
+  .map((e) => (AUSSI_GAINAGE.includes(e.id) ? { ...e, o: [...e.o, 'gainage'] } : e))
+  .map((e) => (NOMS[e.id] ? { ...e, n: NOMS[e.id], vo: e.n } : e))
+  .map(avecFiche);
+
+/** Ajoute la fiche d'exécution ; la consigne `c` devient la suite des étapes. */
+function avecFiche(e) {
+  const f = FICHES[e.id] || FICHES_PILATES[e.id];
+  if (!f) return { ...e, pos: devinerPosition(e.c) };
+  const [pos, etapes, sentir, erreur, facile] = f;
+  return { ...e, pos, etapes, sentir, erreur, facile, c: etapes.join(' ') };
+}
 
 /** Normalise un exercice ajouté à la main. */
 export function exercicePerso(e) {
-  return enrich({ ...e, id: e.id || 'perso-' + slug(e.n) + '-' + Date.now().toString(36), k: e.k || e.n.toLowerCase() }, 'Ajout manuel');
+  return avecFiche(enrich({ ...e, id: e.id || 'perso-' + slug(e.n) + '-' + Date.now().toString(36), k: e.k || e.n.toLowerCase() }, 'Ajout manuel'));
 }

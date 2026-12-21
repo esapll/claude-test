@@ -1,14 +1,18 @@
 import { fill, h, icon, chip, fmtDuree, toast } from './dom.js';
 import { courant, regenerer, paramsParDefaut, remplacerBloc, memoriserLancement } from './session.js';
 import { OBJECTIFS } from '../engine/stats.js';
-import { ZONES } from '../data/bibliotheque.js';
+import { ZONES, TYPES, MATERIELS } from '../data/bibliotheque.js';
+import { POSITIONS } from '../data/fiches.js';
+import { progressionDe } from '../engine/progression.js';
+import { carteDouleur, rappelDouleur } from './douleur.js';
+import { exercice, fiche, dessin } from './fiche.js';
 import { analyseWod } from '../engine/generator.js';
 import { audioPret, garderEcranAllume } from './device.js';
 
 const CONTRAINTES = [['sansRouleau', 'Sans rouleau'], ['sansMateriel', 'Sans matériel'], ['sansMur', 'Sans mur'], ['sansFlexion', 'Sans flexion du dos']];
 const SPORTS = [['course', 'Course'], ['velo', 'Vélo'], ['crossfit', 'CrossFit'], ['natation', 'Natation']];
-const ZONES_DOULEUR = ['hanches', 'dos', 'cou', 'epaules', 'thorax', 'jambes', 'post', 'bras'];
-const TYPE_LABEL = { dyn: 'dynamique', stat: 'statique', roll: 'rouleau', force: 'force' };
+const ZONES_CIBLE = ['hanches', 'epaules', 'thorax', 'dos', 'cou', 'tronc', 'jambes', 'post', 'bras'];
+const PARTS = { pails: 'Pousser ', rails: 'Décoller ' };
 
 export function lancer() {
   // Dans le geste de l'utilisateur : déverrouille l'audio et l'écran allumé (iOS).
@@ -22,7 +26,7 @@ export function render(root, query) {
   if (!courant.params) courant.params = paramsParDefaut();
   if (!courant.session || query.nouveau) regenerer();
   const p = courant.params;
-  let optsOuvertes = !!(p.douleur || p.sport || p.contraintes.maxExercices);
+  let optsOuvertes = !!(p.cible || p.sport || p.contraintes.maxExercices);
 
   const form = h('div', { class: 'stack' });
   const apercu = h('div', { class: 'stack' });
@@ -36,7 +40,7 @@ export function render(root, query) {
       oninput: (e) => { p.duree = +e.target.value; dureeVal.firstChild.textContent = p.duree; },
       onchange: () => maj(() => {}),
     });
-    const douleur = p.douleur || {};
+    p.douleurs = p.douleurs || [];
     const sport = p.sport || {};
     const wodLu = sport.type === 'crossfit' && sport.wod ? analyseWod(sport.wod) : null;
 
@@ -44,6 +48,7 @@ export function render(root, query) {
       p.routine ? h('div', { class: 'note between' },
         h('p', {}, h('strong', {}, p.routineNom || 'Routine'), ' : exercices et ordre fixes, seules les durées s\'adaptent.'),
         h('button', { class: 'btn small ghost', onclick: () => maj(() => { p.routine = null; p.routineNom = null; }) }, 'Quitter')) : null,
+      rappelDouleur(p.douleurs, maj),
       h('section', { class: 'card stack' },
         h('div', { class: 'between' }, h('span', { class: 'label' }, 'Durée'), dureeVal),
         range,
@@ -51,8 +56,9 @@ export function render(root, query) {
       ),
       h('section', { class: 'stack' },
         h('span', { class: 'label' }, 'Objectif'),
-        h('div', { class: 'chips' }, Object.entries(OBJECTIFS).map(([k, o]) => chip(o.label, p.objectif === k, () => maj(() => { p.objectif = k; p.routine = null; p.routineNom = null; })))),
+        h('div', { class: 'chips' }, Object.entries(OBJECTIFS).map(([k, o]) => chip(o.court, p.objectif === k, () => maj(() => { p.objectif = k; p.routine = null; p.routineNom = null; })))),
       ),
+      carteDouleur(p.douleurs, maj),
       h('section', { class: 'stack' },
         h('div', { class: 'between' }, h('span', { class: 'label' }, 'Moment'), h('span', { class: 'tiny faint' }, 'déduit de l\'heure')),
         h('div', { class: 'chips' },
@@ -70,12 +76,10 @@ export function render(root, query) {
             h('select', { onchange: (e) => maj(() => { p.contraintes.maxExercices = +e.target.value || undefined; }) },
               h('option', { value: '' }, 'Pas de limite'),
               [3, 4, 5, 6, 7, 8, 10, 12].map((n) => h('option', { value: n, selected: p.contraintes.maxExercices === n }, n)))),
-          h('label', { class: 'field' }, h('span', {}, 'Zone douloureuse ou à cibler'),
-            h('select', { onchange: (e) => maj(() => { p.douleur = e.target.value ? { zone: e.target.value, cote: douleur.cote || null } : null; }) },
-              h('option', { value: '' }, 'Aucune'),
-              ZONES_DOULEUR.map((z) => h('option', { value: z, selected: douleur.zone === z }, ZONES[z])))),
-          p.douleur ? h('div', { class: 'chips' },
-            [['D', 'Droite'], ['G', 'Gauche'], [null, 'Les deux']].map(([c, l]) => chip(l, (douleur.cote || null) === c, () => maj(() => { p.douleur.cote = c; }), { sm: true }))) : null,
+          h('label', { class: 'field' }, h('span', {}, 'Zone à travailler davantage'),
+            h('select', { onchange: (e) => maj(() => { p.cible = e.target.value || null; }) },
+              h('option', { value: '' }, 'Aucune en particulier'),
+              ZONES_CIBLE.map((z) => h('option', { value: z, selected: p.cible === z }, ZONES[z])))),
           h('span', { class: 'field' }, h('span', {}, 'Sport fait aujourd\'hui ou hier')),
           h('div', { class: 'chips' },
             chip('Aucun', !sport.type, () => maj(() => { p.sport = null; }), { sm: true }),
@@ -88,7 +92,7 @@ export function render(root, query) {
           wodLu ? h('p', { class: 'tiny muted' }, 'Lu dans le WOD : ' + wodLu.lu.join(' ; ')) : null,
           sport.type ? h('label', { class: 'check' },
             h('input', { type: 'checkbox', checked: !!sport.jambesLourdes || !!(wodLu && wodLu.jambesLourdes), onchange: (e) => maj(() => { p.sport.jambesLourdes = e.target.checked; }) }),
-            h('span', { class: 'small' }, 'Séance de jambes lourde (squat, step-ups) : force au poids du corps')) : null,
+            h('span', { class: 'small' }, 'Séance de jambes lourde (squat, step-ups) : renforcement sans charge')) : null,
         ),
       ),
     );
@@ -111,21 +115,26 @@ export function render(root, query) {
   }
 
   function blocVue(b, i) {
-    const pas = b.steps.map((st) => {
-      const t = (st.side ? st.side + ' ' : '') + fmtDuree(st.sec);
-      return h('span', { class: 'tag' + (st.chain ? ' terre' : '') }, (st.part && st.part !== 'passif' ? st.part.toUpperCase() + ' ' : '') + t);
-    });
-    const remplacable = b.kind !== 'protocole';
+    const ex = exercice(b.exId);
+    const pas = b.steps.map((st) => h('span', { class: 'tag' + (st.chain ? ' terre' : '') },
+      (PARTS[st.part] || '') + (st.side ? (st.side === 'D' ? 'Droite ' : 'Gauche ') : '') + fmtDuree(st.sec)));
+    const materiel = ((ex && ex.materiels) || [b.materiel]).filter((m) => m && m !== 'aucun').map((m) => MATERIELS[m].toLowerCase()).join(', ');
+    const progres = b.role === 'force' || b.role === 'gainage' ? progressionDe(b.exId, courant.session.ctx.niveaux, (id) => exercice(id)?.n || id) : null;
     return h('li', { class: 'bloc' },
       h('div', { class: 'row', style: { alignItems: 'flex-start' } }, h('span', { class: 'num' }, i + 1),
-        h('div', {}, h('h3', {}, b.nom), h('p', { class: 'tiny faint' }, [TYPE_LABEL[b.t], b.z.map((z) => ZONES[z]).join(', '), b.materiel !== 'aucun' ? b.materiel : null].filter(Boolean).join(' · ')))),
-      h('div', { class: 'between' }, h('div', { class: 'steps' }, pas),
-        remplacable ? h('button', {
-          class: 'btn small ghost', 'aria-label': 'Remplacer ' + b.nom,
-          onclick: () => { const ok = remplacerBloc(b.uid); if (!ok) toast('Pas d\'alternative de même zone et même type.'); dessinerApercu(); },
-        }, icon('swap'), 'Remplacer') : null),
-      b.douleur ? h('p', { class: 'small', style: { color: 'var(--terre-text)' } }, 'Zone sensible : amplitude réduite, pression douce.') : null,
-      h('p', { class: 'consigne' }, b.consigne),
+        h('div', { style: { flex: 1 } }, h('h3', {}, b.nom), h('p', { class: 'tiny faint' }, [POSITIONS[b.pos], TYPES[b.t], b.z.map((z) => ZONES[z]).join(', '), materiel].filter(Boolean).join(' · '))),
+        dessin(b.exId)),
+      h('div', { class: 'steps' }, pas),
+      b.douleur ? h('p', { class: 'small', style: { color: 'var(--terre-text)' } }, 'Zone sensible : petite amplitude, sans forcer.') : null,
+      progres ? h('p', { class: 'tiny muted' }, progres) : null,
+      h('details', { class: 'opts' },
+        h('summary', { class: 'small' }, 'Comment faire', icon('chevron', 'width="18" height="18"')),
+        b.kind === 'protocole' ? h('p', { class: 'small muted', style: { marginBottom: '8px' } }, b.consigne) : null,
+        ex ? fiche(ex, { image: false }) : h('p', { class: 'consigne' }, b.consigne),
+        b.kind !== 'protocole' ? h('button', {
+          class: 'btn small', style: { marginTop: '10px' }, 'aria-label': 'Remplacer ' + b.nom,
+          onclick: () => { const ok = remplacerBloc(b.uid); if (!ok) toast('Pas d\'autre exercice équivalent.'); dessinerApercu(); },
+        }, icon('swap'), 'Remplacer cet exercice') : null),
     );
   }
 

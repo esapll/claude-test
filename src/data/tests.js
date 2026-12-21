@@ -1,7 +1,7 @@
 // Les 12 tests du bilan mensuel (échelle 1–5, repères visuels du corps).
 export const ZONES_TEST = {
-  epaules: 'Épaules', overhead: 'Overhead', thorax: 'Thorax',
-  hanches: 'Hanches', chaine: 'Chaîne postérieure', chevilles: 'Chevilles',
+  epaules: 'Épaules', overhead: 'Bras levés', thorax: 'Thorax',
+  hanches: 'Hanches', chaine: 'Arrière des jambes', chevilles: 'Chevilles',
 };
 
 // Illustrations en fil de fer. Classes : b = corps, h = segment testé,
@@ -32,7 +32,7 @@ export const TESTS = [
     svg: svg(ground() + head(62, 126) + L('72,128 130,128') + L('130,128 150,100 166,134') + L('76,126 76,80', 'r') + L('76,126 40,90', 'r') + L('76,126 30,132', 'h')),
   },
   {
-    id: 'overhead-squat', zone: 'overhead', nom: 'Overhead squat', sous: 'Squat bras tendus', bilateral: false,
+    id: 'overhead-squat', zone: 'overhead', nom: 'Squat, bras tendus au-dessus de la tête', sous: 'Bras levés', bilateral: false,
     etapes: ['Pieds largeur d\'épaules, un manche à balai possible.', 'Bras tendus au-dessus de la tête, alignés avec les oreilles.', 'Descends au plus bas, puis observe talons, bras et dos (miroir ou vidéo).'],
     niveaux: ['Pas sous la parallèle', 'Parallèle, les bras tombent vers l\'avant', 'Sous la parallèle, avec 2 défauts (talons qui décollent, bras devant, dos rond)', 'Complet, avec 1 défaut', 'Complet : talons au sol, bras alignés avec les oreilles, dos neutre'],
     svg: svg(ground() + head(92, 50) + L('96,60 108,98') + L('108,98 138,100 126,134') + L('96,64 88,14', 'h') + L('70,14 108,14', 'h')),
@@ -74,7 +74,7 @@ export const TESTS = [
     svg: svg(ground() + head(40, 126) + L('50,128 110,128') + L('110,128 180,130') + L('110,128 136,40', 'h') + L('110,128 110,40', 'r') + L('110,128 168,94', 'r') + L('56,126 90,126')),
   },
   {
-    id: 'chaine-flexion', zone: 'chaine', nom: 'Flexion debout jambes tendues', sous: 'Chaîne postérieure', bilateral: false,
+    id: 'chaine-flexion', zone: 'chaine', nom: 'Flexion debout jambes tendues', sous: 'Dos et arrière des jambes', bilateral: false,
     etapes: ['Debout, pieds joints, genoux tendus.', 'Enroule le dos et laisse descendre les mains.', 'Sans élan ni rebond, note où arrivent les mains.'],
     niveaux: ['Les genoux', 'Le milieu des tibias', 'Les chevilles', 'Les orteils du bout des doigts', 'Le sol, paumes à plat'],
     svg: svg(ground() + L('120,134 120,84') + `<path class="b" d="M120 84 Q118 52 92 58"/>` + head(86, 70) + L('94,60 96,128', 'h') + ticks(108, [112, 124, 130])),

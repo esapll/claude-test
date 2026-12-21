@@ -1,6 +1,6 @@
 // Service worker : tout est mis en cache pour un usage 100 % hors ligne.
 // Incrémenter VERSION à chaque modification des fichiers.
-const VERSION = 'coach-mobilite-v7';
+const VERSION = 'coach-mobilite-v8';
 const FICHIERS = [
   "./",
   "index.html",
@@ -15,12 +15,19 @@ const FICHIERS = [
   "src/data/bibliotheque.js",
   "src/data/donnees-initiales.js",
   "src/data/exercices-complementaires.js",
+  "src/data/fiches.js",
+  "src/data/noms.js",
+  "src/data/pilates.js",
+  "src/data/schemas.js",
   "src/data/tests.js",
   "src/engine/dates.js",
+  "src/engine/douleur.js",
   "src/engine/durations.js",
   "src/engine/fusion.js",
   "src/engine/generator.js",
   "src/engine/importExercices.js",
+  "src/engine/ordre.js",
+  "src/engine/progression.js",
   "src/engine/scoring.js",
   "src/engine/stats.js",
   "src/engine/timeline.js",
@@ -33,6 +40,8 @@ const FICHIERS = [
   "src/ui/charts.js",
   "src/ui/device.js",
   "src/ui/dom.js",
+  "src/ui/douleur.js",
+  "src/ui/fiche.js",
   "src/ui/generer.js",
   "src/ui/historique.js",
   "src/ui/journal.js",

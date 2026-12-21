@@ -3,7 +3,7 @@
 import donnees from './data/donnees-initiales.js';
 import { BIBLIOTHEQUE, exercicePerso } from './data/bibliotheque.js';
 import { objectifKey } from './engine/stats.js';
-import { scoresTest } from './engine/scoring.js';
+import { scoresTest, coteHanches } from './engine/scoring.js';
 import { fusionner, CLES_SYNC } from './engine/fusion.js';
 
 const DB = 'coach-mobilite', STORE = 'kv', VERSION = 1;
@@ -109,6 +109,12 @@ export function dernierTest() {
 export function prioritesActuelles() {
   const t = dernierTest();
   return t ? scoresTest(t.notes).priorites : [];
+}
+
+/** Côté de hanche le plus faible au dernier test. */
+export function hanchesActuelles() {
+  const t = dernierTest();
+  return t ? coteHanches(t.notes) : {};
 }
 
 export async function ajouterEntree(e) {

@@ -5,6 +5,8 @@ import { deroule, libelleCote, resumeSeance } from '../engine/timeline.js';
 import { bip, doubleBip, audioPret, garderEcranAllume, libererEcran } from './device.js';
 import { ouvrirFormulaireEntree } from './journal.js';
 import { OBJECTIFS } from '../engine/stats.js';
+import { normaliserDouleurs } from '../engine/douleur.js';
+import { dessin, ouvrirFiche } from './fiche.js';
 
 const C = 2 * Math.PI * 46;
 let T = null; // état du minuteur, conservé entre deux rendus
@@ -37,6 +39,9 @@ export function render(root, query) {
   const elSub = h('span', {});
   ring.append(h('div', { class: 'count' }, elCount, elSub));
   const elConsigne = h('p', { class: 'consigne' });
+  const elDessin = h('div', { class: 'dessin-minuteur' });
+  const btnFiche = h('button', { class: 'btn small ghost', onclick: () => { const e = T.etapes[T.i]; const ex = e.prochain || e; if (T.running) pause(); ouvrirFiche(ex.exId); } }, 'Voir la fiche');
+  let idDessin = null;
   const btnPlay = h('button', { class: 'play', 'aria-label': 'Démarrer', onclick: () => (T.running ? pause() : play()) });
   const liste = h('ol', {});
   const deroul = h('details', { class: 'deroule' }, h('summary', {}, h('span', {}, 'Déroulé de la séance'), icon('chevron', 'width="18" height="18"')), liste);
@@ -54,7 +59,7 @@ export function render(root, query) {
       h('div', { class: 'top' },
         h('button', { class: 'icon-btn ghost', 'aria-label': 'Quitter', onclick: quitter }, icon('close')),
         elTop, elNum),
-      h('div', { class: 'center' }, elName, elMeta, ring, elConsigne),
+      h('div', { class: 'center' }, elName, elMeta, h('div', { class: 'duo' }, elDessin, ring), elConsigne, btnFiche),
       h('div', { class: 'controls' },
         h('button', { class: 'icon-btn', 'aria-label': 'Précédent', onclick: precedent }, icon('prev')),
         btnPlay,
@@ -79,6 +84,7 @@ export function render(root, query) {
     const r = resumeSeance(s);
     ouvrirFormulaireEntree({
       date: new Date().toLocaleDateString('sv-SE'), objectif: s.params.objectif, duree: s.duree, contenu: r.contenu, exercices: r.exercices, ressenti: '',
+      douleurs: normaliserDouleurs(s.params).map((d) => ({ zone: d.zone, cote: d.cote, mode: d.mode, avant: d.intensite, apres: null })),
     }, () => { T = null; toast('Séance inscrite au journal'); location.hash = '#/accueil'; });
   }
 
@@ -100,7 +106,8 @@ export function render(root, query) {
     prog.setAttribute('stroke-dashoffset', String(C * (1 - frac)));
     elCount.textContent = T.restant >= 60 ? fmt(Math.ceil(T.restant)) : String(Math.ceil(T.restant));
     elSub.textContent = tr ? 'transition' : ex.chain ? 'enchaîné' : T.running ? '' : 'en pause';
-    elConsigne.textContent = ex.consigne || '';
+    elConsigne.textContent = (ex.douleur ? 'Zone sensible, petite amplitude. ' : '') + (ex.consigne || '');
+    if (idDessin !== ex.exId) { idDessin = ex.exId; const d = dessin(ex.exId, 'dessin grand'); fill(elDessin, d); elDessin.hidden = !d; }
     fill(btnPlay, icon(T.running ? 'pause' : 'play'));
     btnPlay.setAttribute('aria-label', T.running ? 'Pause' : 'Démarrer');
     liste.querySelectorAll('li').forEach((li) => {

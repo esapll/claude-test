@@ -1,6 +1,7 @@
 // Séance en cours de préparation (partagée entre Accueil, Générer et Minuteur).
-import { state, sauver, bibliotheque, prioritesActuelles } from '../store.js';
+import { state, sauver, bibliotheque, prioritesActuelles, hanchesActuelles } from '../store.js';
 import { generer, remplacer } from '../engine/generator.js';
+import { douleursDuJour } from './douleur.js';
 import { iso, momentFromHour } from '../engine/dates.js';
 
 export const courant = { params: null, session: null };
@@ -13,7 +14,8 @@ export function paramsParDefaut() {
     objectif: moment === 'soir' ? 'relax' : 'mob',
     moment,
     contraintes: {},
-    douleur: null,
+    douleurs: douleursDuJour(),
+    cible: null,
     sport: null,
   };
 }
@@ -28,7 +30,7 @@ export function regenerer(autre = false) {
   const p = courant.params || (courant.params = paramsParDefaut());
   const eviter = autre && courant.session ? courant.session.blocks.map((b) => b.exId) : [];
   try {
-    courant.session = generer({ ...p, date: iso(), priorites: prioritesActuelles(), recents: state.recents || [], eviter }, bibliotheque(), state.journal);
+    courant.session = generer({ ...p, date: iso(), priorites: prioritesActuelles(), hanches: hanchesActuelles(), recents: state.recents || [], eviter }, bibliotheque(), state.journal);
   } catch (e) {
     console.error(e);
     courant.session = null;
