@@ -110,6 +110,8 @@ Séance générée : `blocks: [{ exId, nom, t, z, steps: [{ side: D|G|null, sec,
 - **Dose** : les minutes de rotation externe de la semaine sont calculées depuis le journal, avec un bonus tant que les 10 min ne sont pas atteintes.
 - **Force en fin d'amplitude** : 2 exercices tirés parmi 7 à la kettlebell (goblet squat tenu, cossack lesté, pigeon chargé, papillon chargé…), 2 fois par semaine le matin. Au poids du corps (6 variantes) après une séance de jambes lourde (case à cocher, ou détection dans le WOD).
 - **Variété** : un exercice est pénalisé s'il figure dans les 5 dernières séances lancées (surtout la dernière) ou dans le journal des 14 derniers jours, et les variantes d'une même famille (90/90, pigeon, grenouille) ne se cumulent pas. Le bouton « Autre » écarte la proposition affichée.
+- **Activation matinale (Réveil)** : uniquement des mouvements dynamiques doux tagués « réveil » (24 exercices), sans tenue longue, sans rouleau ni charge, du plus doux au plus actif.
+- **Routines fixes** : « Réveil 6 min » enchaîne les 5 exercices de la vidéo jeremyfunctionalfit dans l'ordre ; seules les durées s'ajustent à la durée choisie.
 - **Rouleau** 30–45 s par zone. **Activation** : dynamique seulement, tenues < 60 s.
 - **Zone douloureuse** : rien d'actif sur la zone, durées plafonnées, message d'alerte.
 - **Sport du jour** : cibles fines (mollets, ischios, fléchisseurs, quadriceps, haut du dos, poignets, chevilles…). Le WOD CrossFit est analysé par mots-clés.

@@ -5,7 +5,7 @@ import { analyserTexte, planImport, MODELE_CSV } from '../engine/importExercices
 import { compteParExercice } from '../engine/stats.js';
 
 const filtres = { z: new Set(), o: new Set(), t: new Set(), q: '', perso: false, video: false };
-const estVideo = (e) => e.id.startsWith('video-');
+const estVideo = (e) => /vidéo/i.test(e.s || '');
 const estPerso = (e) => e.id.startsWith('perso-');
 
 export function render(root) {

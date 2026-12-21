@@ -1,6 +1,6 @@
 // Service worker : tout est mis en cache pour un usage 100 % hors ligne.
 // Incrémenter VERSION à chaque modification des fichiers.
-const VERSION = 'coach-mobilite-v5';
+const VERSION = 'coach-mobilite-v6';
 const FICHIERS = [
   "./",
   "index.html",
