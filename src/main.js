@@ -68,6 +68,17 @@ window.addEventListener('hashchange', render);
   surSync((change) => { if (change && ['accueil', 'journal', 'bilan', 'historique', 'bibliotheque'].includes(parseHash().route)) render(); });
   demarrerSync();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));
+    // Une nouvelle version prend le relais : on recharge une fois pour l'afficher tout de suite.
+    const avaitUneVersion = !!navigator.serviceWorker.controller;
+    let recharge = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (avaitUneVersion && !recharge) { recharge = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        // l'appli d'écran d'accueil peut rester ouverte longtemps : on revérifie au retour au premier plan
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      })
+      .catch((e) => console.warn('SW', e));
   }
 })();

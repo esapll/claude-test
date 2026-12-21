@@ -1,6 +1,6 @@
 // Service worker : tout est mis en cache pour un usage 100 % hors ligne.
 // Incrémenter VERSION à chaque modification des fichiers.
-const VERSION = 'coach-mobilite-v6';
+const VERSION = 'coach-mobilite-v7';
 const FICHIERS = [
   "./",
   "index.html",
@@ -44,7 +44,15 @@ const FICHIERS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  // cache: 'reload' : ne jamais reprendre une copie périmée du cache HTTP du navigateur
+  e.waitUntil(caches.open(VERSION)
+    .then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
+});
+
+// La page demande la version installée (affichée dans Réglages).
+self.addEventListener('message', (e) => {
+  if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION);
 });
 
 self.addEventListener('activate', (e) => {
@@ -59,7 +67,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(async (cache) => {
     const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then((res) => {
+    const net = fetch(req, { cache: 'no-cache' }).then((res) => {
       if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
       return res;
     }).catch(() => null);

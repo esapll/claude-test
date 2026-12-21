@@ -84,7 +84,38 @@ export function render(root) {
       h('button', { class: 'btn block danger', onclick: async () => {
         if (await confirmer('Tout effacer et revenir aux données initiales ? Si la synchro est active, l\'effacement s\'applique aussi aux autres appareils.', { ok: 'Réinitialiser', danger: true })) { await reinitialiser(); toast('Données réinitialisées'); location.hash = '#/accueil'; }
       } }, 'Réinitialiser')),
+    sectionVersion(),
     h('p', { class: 'tiny faint', style: { textAlign: 'center' } }, 'Coach Mobilité · fonctionne hors ligne · ajoute-le à l\'écran d\'accueil depuis Safari (Partager → Sur l\'écran d\'accueil).'),
   ));
   return stopSync;
+}
+
+/** Version installée et recherche manuelle de mise à jour. */
+function versionInstallee() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw) return Promise.resolve(null);
+  return new Promise((ok) => {
+    const canal = new MessageChannel();
+    canal.port1.onmessage = (e) => ok(String(e.data).replace('coach-mobilite-', ''));
+    sw.postMessage('version', [canal.port2]);
+    setTimeout(() => ok(null), 1500);
+  });
+}
+
+function sectionVersion() {
+  const txt = h('span', { class: 'small muted' }, 'Version…');
+  const maj = async () => { const v = await versionInstallee(); fill(txt, v ? `Version installée : ${v}` : 'Version : non installée (navigateur)'); };
+  maj();
+  return h('section', { class: 'card stack' },
+    h('span', { class: 'label' }, 'Mise à jour'),
+    txt,
+    h('button', { class: 'btn block', onclick: async () => {
+      if (!('serviceWorker' in navigator)) return;
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) { toast('Ouvre l\'appli depuis l\'écran d\'accueil'); return; }
+      toast('Recherche…');
+      try { await reg.update(); } catch (e) { toast('Pas de réseau : réessaie plus tard'); return; }
+      if (reg.installing || reg.waiting) toast('Nouvelle version trouvée, rechargement…'); // controllerchange recharge la page
+      else { toast('L\'appli est à jour'); maj(); }
+    } }, 'Rechercher une mise à jour'));
 }
