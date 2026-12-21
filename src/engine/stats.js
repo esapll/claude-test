@@ -1,23 +1,26 @@
 // Statistiques du journal : tableau de bord, bilan mensuel, analyse de l'historique.
+import { lireRessenti } from './douleur.js';
 import { weekStart, weekEnd, addDays, monthKey, monthStart, monthEnd, inRange, parse, iso } from './dates.js';
 
 export const OBJECTIFS = {
   reveil: { label: 'Activation matinale', court: 'Réveil' },
-  relax: { label: 'Relaxation / avant le coucher', court: 'Relaxation' },
-  mob: { label: 'Amélioration de la mobilité', court: 'Mobilité' },
-  post: { label: 'Post-séance de sport', court: 'Post-séance' },
-  course: { label: 'Activation avant course', court: 'Activation course' },
-  velo: { label: 'Activation avant vélo', court: 'Activation vélo' },
+  relax: { label: 'Détente avant de dormir', court: 'Détente' },
+  mob: { label: 'Gagner en mobilité', court: 'Mobilité' },
+  gainage: { label: 'Gainage et force (Pilates)', court: 'Gainage et force' },
+  post: { label: 'Retour au calme après le sport', court: 'Après le sport' },
+  course: { label: 'Échauffement avant course', court: 'Avant course' },
+  velo: { label: 'Échauffement avant vélo', court: 'Avant vélo' },
 };
 
 /** Convertit un libellé d'objectif (import) en clé. */
 export function objectifKey(label = '') {
   const l = label.toLowerCase();
-  if (l.includes('relax')) return 'relax';
+  if (l.includes('relax') || l.includes('détente')) return 'relax';
   if (l.includes('réveil') || l.includes('reveil') || l.includes('matinal')) return 'reveil';
+  if (l.includes('gainage') || l.includes('pilates')) return 'gainage';
   if (l.includes('course')) return 'course';
   if (l.includes('vélo') || l.includes('velo')) return 'velo';
-  if (l.includes('post')) return 'post';
+  if (l.includes('post') || l.includes('après')) return 'post';
   return 'mob';
 }
 
@@ -57,19 +60,18 @@ export function minutesRotExtSemaine(journal, library, date) {
   return Math.round(sec / 60);
 }
 
-// Force en fin d'amplitude : le générateur en tire 2 par séance, en alternant.
-export const FORCE_KB = ['goblet-squat-tenu', 'cossack-leste', 'loaded-pigeon', 'video-papillon-charge',
-  'video-enjambement-chevalier', 'video-jambe-tendue-obstacle-assis', 'video-fente-mur-charge'];
+// Renforcement à la kettlebell et au poids du corps (les paliers sont dans progression.js).
+export const FORCE_KB = ['goblet-squat-tenu', 'cossack-leste', 'loaded-pigeon', 'video-fente-mur-charge'];
 export const FORCE_PDC = ['yogi-squat', 'cossack-squat', 'goddess-squat', 'deep-split-squat', 'hip-airplane', 'video-side-kick'];
 // Ouvertures calmes du rituel du soir (respiration ou mouvement lent calé sur le souffle).
 export const OUVERTURES = ['respiration-ventrale', 'chat-vache-lent', 'roulements-d-epaules', 'genoux-poitrine-berce'];
 // Variantes du lift-off (rotation externe active, D 25 s / G 40 s).
-export const LIFTOFFS = ['90-90-lift-off-genou-avant', 'video-rotation-90-90-decollement', '90-to-90-hip-external-rotations'];
+export const LIFTOFFS = ['90-90-lift-off-genou-avant', 'rotation-complete-1-jambe-en-90-90', '90-to-90-hip-external-rotations'];
 
-/** Nombre de séances de la semaine avec force en fin d'amplitude à la kettlebell. */
+/** Nombre de séances de la semaine avec du renforcement (au poids du corps ou à la kettlebell). */
 export function seancesForceSemaine(journal, library, date) {
   return entreesEntre(journal, weekStart(date), weekEnd(date)).filter((e) =>
-    exercicesDeEntree(e, library).some((x) => FORCE_KB.includes(x.id) || (x.role === 'force' && x.materiel === 'kettlebell'))).length;
+    e.objectif === 'gainage' || (e.exercices || []).some((x) => x.role === 'force') || exercicesDeEntree(e, library).some((x) => FORCE_KB.includes(x.id))).length;
 }
 
 /** Nombre d'utilisations récentes (pour varier les séances). */
@@ -119,7 +121,7 @@ export function ressentiDe(entry) {
   return m ? m[1].trim() : '';
 }
 
-const ZONES_SUIVIES = ['hanches', 'dos', 'thorax', 'epaules', 'cou', 'jambes', 'post', 'bras'];
+const ZONES_SUIVIES = ['hanches', 'dos', 'thorax', 'epaules', 'cou', 'jambes', 'post', 'bras', 'tronc'];
 
 export function bilanMensuel(journal, library, key, { priorites = [], objectifs = { seancesParSemaine: 3, minutesParMois: 120 } } = {}) {
   const a = key + '-01', b = monthEnd(a);
@@ -149,17 +151,17 @@ export function bilanMensuel(journal, library, key, { priorites = [], objectifs 
   else reco.push(`${minutes} min sur ${objectifs.minutesParMois} : il a manqué ${objectifs.minutesParMois - minutes} min. Le mois prochain, cale ${Math.ceil(objectifs.minutesParMois / 4.3)} min par semaine, par exemple 3 séances de ${Math.ceil(objectifs.minutesParMois / 13)} min.`);
   const moins = zonesTriees.filter(([z]) => !['cou', 'bras'].includes(z)).slice(-2).map(([z]) => z);
   if (moins.length) reco.push(`Zones peu travaillées : ${moins.map(labelZone).join(' et ')}. Ajoute-les en cible dans le générateur.`);
-  if (!parObjectif.mob || parObjectif.mob.seances < 4) reco.push('Prévois au moins une séance « Amélioration de la mobilité » le matin par semaine : protocole 90/90 et force en fin d\'amplitude.');
+  if (!parObjectif.mob || parObjectif.mob.seances < 4) reco.push('Prévois au moins une séance « Gagner en mobilité » le matin par semaine : protocole 90/90 et force en fin d\'amplitude.');
   if (priorites.length) reco.push(`Priorités du dernier test : ${[...new Set(priorites.map((p) => labelZone(p.zone) + (p.cote ? ' ' + p.cote : '')))].join(', ')}.`);
   else reco.push('Hanches toujours prioritaires : 10 à 15 min de rotation externe par semaine.');
-  const douleurs = ressentis.filter((r) => /douleur|raideur|gêne|mal/i.test(r.texte));
-  if (douleurs.length) reco.push(`Douleurs ou raideurs notées ${douleurs.length} fois : garde une amplitude réduite sur ces zones et consulte si ça persiste.`);
+  const douleurs = entrees.filter((e) => (e.douleurs && e.douleurs.length) || lireRessenti(ressentiDe(e)).length);
+  if (douleurs.length) reco.push(`Douleurs ou raideurs notées ${douleurs.length} fois : déclare-les avant chaque séance (« J'ai mal »), et consulte si ça persiste.`);
 
   return { key, entrees, minutes, seances: entrees.length, parObjectif, zones: zonesTriees, ressentis, semaines, reco };
 }
 
 export function labelZone(z) {
-  return { hanches: 'hanches', dos: 'dos', thorax: 'thorax', epaules: 'épaules', cou: 'cou', jambes: 'jambes', post: 'chaîne postérieure', bras: 'bras', global: 'global', overhead: 'overhead', chaine: 'chaîne postérieure', chevilles: 'chevilles' }[z] || z;
+  return { hanches: 'hanches', dos: 'dos', thorax: 'thorax', epaules: 'épaules', cou: 'cou', jambes: 'jambes', post: 'arrière des jambes', bras: 'bras', tronc: 'ventre (gainage)', global: 'global', overhead: 'bras levés', chaine: 'arrière des jambes', chevilles: 'chevilles' }[z] || z;
 }
 
 export { iso, parse, monthKey };

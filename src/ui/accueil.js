@@ -9,6 +9,7 @@ const DEFAUTS = [
   { objectif: 'reveil', duree: 8, contraintes: {} },
   { objectif: 'relax', duree: 12, contraintes: { sansRouleau: true } },
   { objectif: 'mob', duree: 15, contraintes: {} },
+  { objectif: 'gainage', duree: 12, contraintes: {} },
   { objectif: 'relax', duree: 10, contraintes: {} },
   { objectif: 'post', duree: 10, contraintes: {} },
   { objectif: 'course', duree: 5, contraintes: {} },

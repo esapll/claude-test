@@ -36,6 +36,15 @@ export function asymetries(notes) {
   return out.sort((a, b) => b.ecart - a.ecart);
 }
 
+/**
+ * Côté de hanche à favoriser d'après le test : `passif` (rotation externe, 90/90) et
+ * `actif` (contrôle, 90/90 inversé). null = équilibré ; undefined = pas testé.
+ */
+export function coteHanches(notes = {}) {
+  const faible = (n) => (!n || !n.D || !n.G ? undefined : n.D === n.G ? null : n.D < n.G ? 'D' : 'G');
+  return { passif: faible(notes['hanche-9090']), actif: faible(notes['hanche-9090-inv']) };
+}
+
 /** Zones et côtés de niveau ≤ 2 : priorités du générateur. */
 export function priorites(notes) {
   const out = [];

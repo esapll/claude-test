@@ -2,9 +2,12 @@ import { fill, h, icon, chip, modal, toast, confirmer, telecharger } from './dom
 import { state, sauver, bibliotheque } from '../store.js';
 import { ZONES, OBJ_BIBLIO, TYPES, MATERIELS, BIBLIOTHEQUE } from '../data/bibliotheque.js';
 import { analyserTexte, planImport, MODELE_CSV } from '../engine/importExercices.js';
+import { POSITIONS } from '../data/fiches.js';
+import { fiche, dessin } from './fiche.js';
 import { compteParExercice } from '../engine/stats.js';
 
 const filtres = { z: new Set(), o: new Set(), t: new Set(), q: '', perso: false, video: false };
+const sansAccent = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const estVideo = (e) => /vidéo/i.test(e.s || '');
 const estPerso = (e) => e.id.startsWith('perso-');
 
@@ -24,14 +27,14 @@ export function render(root) {
 
   function dessinerListe() {
     const comptes = compteParExercice(state.journal, bibliotheque());
-    const q = filtres.q.toLowerCase();
+    const q = sansAccent(filtres.q.trim());
     const items = bibliotheque().filter((e) => !e.interne
       && (!filtres.z.size || e.z.some((z) => filtres.z.has(z)))
       && (!filtres.o.size || e.o.some((o) => filtres.o.has(o)))
       && (!filtres.t.size || filtres.t.has(e.t))
       && (!filtres.perso || estPerso(e))
       && (!filtres.video || estVideo(e))
-      && (!q || e.n.toLowerCase().includes(q)))
+      && (!q || sansAccent(`${e.n} ${e.vo || ''}`).includes(q)))
       .sort((a, b) => (b.p - a.p) || a.n.localeCompare(b.n, 'fr'));
     fill(compteur, `${items.length} exercice${items.length > 1 ? 's' : ''}`,
       filtres.perso && items.length ? h('button', { class: 'btn small ghost danger', style: { marginLeft: '8px' }, onclick: supprimerTous }, 'Supprimer mes ajouts') : null);
@@ -40,24 +43,23 @@ export function render(root) {
 
   function carte(e, n) {
     const detail = h('div', { class: 'stack', hidden: true, style: { gap: '6px' } },
-      h('p', { class: 'small muted' }, e.c),
-      e.url || e.niveau ? h('p', { class: 'tiny' }, e.niveau ? h('span', { class: 'tag', style: { marginRight: '8px' } }, { debutant: 'débutant', intermediaire: 'intermédiaire', avance: 'avancé' }[e.niveau] || e.niveau) : null,
-        e.url ? h('a', { href: e.url, target: '_blank', rel: 'noopener' }, 'Voir la vidéo') : null) : null,
-      h('p', { class: 'tiny faint' }, [`Source : ${e.s}`, e.cotes ? 'droite / gauche' : null, e.actif ? 'actif (jamais le soir)' : 'passif possible le soir',
+      h('div', { class: 'corps' }),
+      e.niveau ? h('p', { class: 'tiny' }, e.niveau ? h('span', { class: 'tag', style: { marginRight: '8px' } }, { debutant: 'débutant', intermediaire: 'intermédiaire', avance: 'avancé' }[e.niveau] || e.niveau) : null) : null,
+      h('p', { class: 'tiny faint' }, [POSITIONS[e.pos], `Source : ${e.s}`, e.cotes ? 'droite / gauche' : null, e.actif ? 'actif (jamais le soir)' : 'passif possible le soir',
         e.activation?.length ? 'activation ' + e.activation.map((a) => (a === 'velo' ? 'vélo' : a)).join(' et ') : null].filter(Boolean).join(' · ')),
       estPerso(e) ? h('button', { class: 'btn small ghost danger', style: { alignSelf: 'flex-start' }, onclick: async () => {
         if (!(await confirmer(`Supprimer « ${e.n} » ?`, { ok: 'Supprimer', danger: true }))) return;
         await retirer([e.id]); toast('Exercice supprimé');
       } }, icon('trash'), 'Supprimer') : null);
     return h('article', { class: 'ex-card' },
-      h('button', { class: 'head', 'aria-expanded': 'false', onclick: (ev) => { detail.hidden = !detail.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!detail.hidden)); } },
+      h('button', { class: 'head', 'aria-expanded': 'false', onclick: (ev) => { detail.hidden = !detail.hidden; const c = detail.firstChild; if (!c.firstChild) c.append(fiche(e)); ev.currentTarget.setAttribute('aria-expanded', String(!detail.hidden)); } },
         h('div', { class: 'stack', style: { gap: '6px' } },
           h('h3', {}, e.p ? h('span', { style: { color: 'var(--accent-strong)' }, title: 'Prioritaire', 'aria-label': 'Prioritaire' }, '★ ') : null, e.n),
           h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px' } },
             h('span', { class: 'tag acc' }, TYPES[e.t]),
             e.z.map((z) => h('span', { class: 'tag' }, ZONES[z])),
             (e.materiels || [e.materiel]).filter((m) => m && m !== 'aucun').map((m) => h('span', { class: 'tag terre' }, MATERIELS[m])))),
-        h('span', { class: 'small ' + (n ? '' : 'faint'), style: { whiteSpace: 'nowrap' } }, `Fait ${n}×`)),
+        h('div', { style: { textAlign: 'right' } }, dessin(e.id), h('span', { class: 'tiny ' + (n ? '' : 'faint'), style: { whiteSpace: 'nowrap' } }, `Fait ${n}×`))),
       detail);
   }
 
@@ -158,8 +160,8 @@ export function render(root) {
         h('details', { class: 'opts' }, h('summary', { class: 'small' }, 'Valeurs acceptées et exemple', icon('chevron', 'width="18" height="18"')),
           h('ul', { class: 'stack tiny muted', style: { margin: '6px 0', paddingLeft: '18px' } },
             h('li', {}, 'Seuls le nom et la zone sont obligatoires. Le reste est complété automatiquement.'),
-            h('li', {}, 'Zones : hanches, dos, thorax, épaules, cou, jambes, chaîne post., bras, global (plusieurs : séparées par des virgules).'),
-            h('li', {}, 'Objectifs : relax, mob, post, ou « tous ».'),
+            h('li', {}, 'Zones : hanches, dos, thorax, épaules, cou, jambes, chaîne post., bras, ventre, global (plusieurs : séparées par des virgules).'),
+            h('li', {}, 'Objectifs : relax, mob, post, gainage, ou « tous ».'),
             h('li', {}, 'Type : dynamique, statique, rouleau, force.'),
             h('li', {}, 'Matériel : aucun, rouleau, kettlebell, mur, banc.'),
             h('li', {}, 'Côtés, Actif, Prioritaire : oui / non. Actif = interdit le soir.'),

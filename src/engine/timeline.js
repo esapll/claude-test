@@ -50,7 +50,7 @@ export function resumeSeance(session) {
   const parts = session.blocks.map((b) => {
     if (b.kind === 'protocole') {
       const d = b.steps[0].sec, g = b.steps[3].sec;
-      return `protocole 90/90 D/G (passif D ${d} s / G ${g} s, PAILs, RAILs)`;
+      return `90/90 en 3 temps (étirement D ${d} s / G ${g} s)`;
     }
     if (b.steps.length === 2) {
       const [d, g] = b.steps;
@@ -61,8 +61,11 @@ export function resumeSeance(session) {
   const ex = new Map();
   for (const b of session.blocks) for (const s of b.steps) {
     const id = s.exId || b.exId;
-    ex.set(id, (ex.get(id) || 0) + s.sec);
+    const x = ex.get(id) || { id, sec: 0 };
+    x.sec += s.sec;
+    if (b.role === 'force') x.role = 'force'; // compte comme renforcement de la semaine
+    ex.set(id, x);
   }
-  const t = parts.join(', ');
-  return { contenu: t.charAt(0).toUpperCase() + t.slice(1) + '.', exercices: [...ex].map(([id, sec]) => ({ id, sec })) };
+  const t = parts.join(' ; '); // les noms contiennent des virgules
+  return { contenu: t.charAt(0).toUpperCase() + t.slice(1) + '.', exercices: [...ex.values()] };
 }

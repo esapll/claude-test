@@ -35,9 +35,9 @@ const ZONES = [
   [/hanch|psoas|fessi|adduct|bassin/, 'hanches'], [/^dos|lomba|colonne|bas du dos/, 'dos'],
   [/thora|haut du dos|torse|cote/, 'thorax'], [/epaul|overhead/, 'epaules'], [/cou|nuque|cervic/, 'cou'],
   [/jamb|mollet|quadri|chevil|genou|pied/, 'jambes'], [/post|ischio|chaine/, 'post'],
-  [/bras|poignet|avant-bras|coude/, 'bras'], [/global|tout le corps|corps entier/, 'global'],
+  [/ventre|abdo|gainage|tronc/, 'tronc'], [/bras|poignet|avant-bras|coude/, 'bras'], [/global|tout le corps|corps entier/, 'global'],
 ];
-const OBJ = [[/relax|detente|soir|coucher|sommeil/, 'relax'], [/mob|fond|matin/, 'mob'], [/post|recup|apres/, 'post']];
+const OBJ = [[/gainage|pilates|renfo/, 'gainage'], [/relax|detente|soir|coucher|sommeil/, 'relax'], [/mob|fond|matin/, 'mob'], [/post|recup|apres/, 'post']];
 const TYPES = [[/^dyn/, 'dyn'], [/^stat|etire|tenu/, 'stat'], [/roul|roll|foam/, 'roll'], [/force|renfo|charge/, 'force']];
 const MAT = [[/roul|foam/, 'rouleau'], [/kettle|^kb|halt|charge/, 'kettlebell'], [/mur|porte/, 'mur'], [/banc|marche|box|chaise|canape/, 'banc'], [/aucun|sans|^$|poids du corps|rien|-/, 'aucun']];
 
@@ -102,7 +102,7 @@ function versExercice(brut, sep) {
   const zInconnues = z.filter((x) => x.startsWith('?'));
   z = z.filter((x) => !x.startsWith('?'));
   if (zInconnues.length) avertissements.push(`zone inconnue : ${zInconnues.map((x) => x.slice(1)).join(', ')}`);
-  if (!z.length) erreurs.push('aucune zone reconnue (hanches, dos, thorax, épaules, cou, jambes, chaîne post., bras, global)');
+  if (!z.length) erreurs.push('aucune zone reconnue (hanches, dos, thorax, épaules, cou, jambes, chaîne post., bras, ventre, global)');
 
   let t = brut.t || un(brut.type, TYPES);
   if (!t) { t = 'dyn'; avertissements.push('type absent ou inconnu : dynamique par défaut'); }
@@ -172,7 +172,7 @@ export function analyserTexte(texte) {
  */
 export function planImport(resultats, persoExistants = [], base = []) {
   const cle = (n) => sansAccent(n).replace(/[^a-z0-9]+/g, ' ').trim();
-  const nomsBase = new Set(base.map((e) => cle(e.n)));
+  const nomsBase = new Set(base.flatMap((e) => [e.n, e.vo].filter(Boolean).map(cle)));
   const perso = new Map(persoExistants.map((e) => [cle(e.n), e]));
   const vus = new Map();
   const ignores = [];

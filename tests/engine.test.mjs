@@ -5,11 +5,13 @@ import donnees from '../src/data/donnees-initiales.js';
 import { generer, remplacer, rng } from '../src/engine/generator.js';
 import { deroule, dureeDeroule, resumeSeance } from '../src/engine/timeline.js';
 import { dureeTotale, TRANSITION } from '../src/engine/durations.js';
-import { objectifKey, tableauDeBord, serieSemaines, bilanMensuel, compteParExercice, FORCE_KB, OUVERTURES } from '../src/engine/stats.js';
-import { scoresTest } from '../src/engine/scoring.js';
+import { objectifKey, tableauDeBord, serieSemaines, bilanMensuel, compteParExercice, seancesForceSemaine, ressentiDe, OUVERTURES } from '../src/engine/stats.js';
+import { ECHELLES, niveaux, tropAvances } from '../src/engine/progression.js';
+import { changementsPosition } from '../src/engine/ordre.js';
+import { scoresTest, coteHanches } from '../src/engine/scoring.js';
 import { TESTS } from '../src/data/tests.js';
 
-const OBJ = ['relax', 'mob', 'post', 'course', 'velo'];
+const OBJ = ['relax', 'mob', 'post', 'course', 'velo', 'gainage'];
 const MOMENTS = ['matin', 'soir'];
 const journal = donnees.seances.map((s, i) => ({ id: 'i' + i, ...s, objectif: objectifKey(s.objectif) }));
 const byId = new Map(BIBLIOTHEQUE.map((e) => [e.id, e]));
@@ -21,7 +23,7 @@ test('données : 73 exercices, 20 séances, 2 tests GOWOD, ids uniques', () => {
   assert.equal(donnees.testsGowod.length, 2);
   assert.equal(new Set(BIBLIOTHEQUE.map((e) => e.id)).size, BIBLIOTHEQUE.length);
   for (const e of BIBLIOTHEQUE) {
-    assert.ok(['aucun', 'rouleau', 'kettlebell', 'mur', 'banc'].includes(e.materiel), e.n);
+    assert.ok(['aucun', 'rouleau', 'kettlebell', 'mur', 'banc', 'deux-charges'].includes(e.materiel), e.n);
     assert.equal(typeof e.cotes, 'boolean');
     assert.equal(typeof e.actif, 'boolean');
   }
@@ -52,7 +54,7 @@ test('durée exacte avec contraintes, douleur et sport aléatoires', () => {
       maxExercices: r() < 0.3 ? 3 + Math.floor(r() * 8) : undefined,
     };
     const input = {
-      objectif: OBJ[Math.floor(r() * 5)], moment: MOMENTS[Math.floor(r() * 2)], duree: 5 + Math.floor(r() * 26), date: '2026-11-19',
+      objectif: OBJ[Math.floor(r() * OBJ.length)], moment: MOMENTS[Math.floor(r() * 2)], duree: 5 + Math.floor(r() * 26), date: '2026-11-19',
       contraintes,
       douleur: r() < 0.3 ? { zone: zones[Math.floor(r() * zones.length)], cote: r() < 0.5 ? 'G' : 'D' } : null,
       sport: sports[Math.floor(r() * sports.length)],
@@ -104,7 +106,8 @@ test('matin mobilité : protocole 90/90 enchaîné, asymétrie D passif / G acti
   assert.ok(lift && lift.steps[1].sec > lift.steps[0].sec);
   const forces = s.blocks.filter((b) => b.role === 'force');
   assert.equal(forces.length, 2);
-  for (const b of forces) assert.ok(FORCE_KB.includes(b.exId), b.exId);
+  // journal vide : premier palier, sans charge
+  for (const b of forces) assert.ok(ECHELLES.some((e) => e.paliers[0].includes(b.exId)), b.exId);
 });
 
 test('force poids du corps après une séance de jambes lourde', () => {
@@ -255,7 +258,7 @@ test('fiches vidéo (exercices-complementaires.json) intégrées et respectées 
   assert.equal(v('hip-cars-foam-roller').materiel, 'rouleau');
   assert.equal(v('rotations-tete-ventre').actif, false);
   assert.deepEqual(v('rotations-tete-ventre').z, ['cou']);
-  assert.ok(v('rotation-90-90-decollement').rotExt && v('rotation-90-90-decollement').cotes);
+  assert.ok(!v('rotation-90-90-decollement').rotExt && v('rotation-90-90-decollement').cotes); // jambe arrière : rotation interne
   assert.ok(v('pont-sureleve-psoas-elastique').z.includes('post'));
   assert.ok(v('flexion-active-allonge').c.includes('2 × 10 par côté'));
   assert.equal(new Set(BIBLIOTHEQUE.map((e) => e.n.toLowerCase())).size, BIBLIOTHEQUE.length, 'noms en double');
@@ -349,4 +352,117 @@ test('activation matinale : mouvements doux et variés, sans tenue ni charge', (
   assert.ok(vus.size >= 18, `${vus.size} exercices`);
   // les 5 exercices de la vidéo y apparaissent tous
   for (const id of ['marche-genoux-hauts', 'cercles-epaules-arriere', 'squat-rotation-t', 'ecart-assis-pieds', 'spiderman-climbers']) assert.ok(vus.get(id) > 5, `${id} ${vus.get(id) || 0}`);
+});
+
+const ZONES_MAL = ['hanches', 'dos', 'thorax', 'epaules', 'cou', 'jambes', 'post', 'bras', 'tronc'];
+test('douleur « éviter » : rien ne sollicite la zone ; « soulager » : doux, sans charge, dose limitée', async () => {
+  const { sollicite, maxSoulager } = await import('../src/engine/douleur.js');
+  for (const zone of ZONES_MAL) for (const objectif of [...OBJ, 'reveil']) for (const moment of MOMENTS) for (const duree of [5, 12, 25]) for (let seed = 0; seed < 3; seed++) {
+    const base = { objectif, moment, duree, date: '2026-11-19' };
+    const ctx = `${zone} ${objectif} ${moment} ${duree} ${seed}`;
+    const a = generer({ ...base, douleurs: [{ zone, mode: 'eviter' }] }, BIBLIOTHEQUE, journal, { seed });
+    assert.equal(dureeTotale(a.blocks), duree * 60, ctx);
+    for (const b of a.blocks) for (const ex of exOf(b)) assert.ok(!sollicite(ex).has(zone), `${ex.n} (${ctx})`);
+    const s = generer({ ...base, douleurs: [{ zone, mode: 'soulager', intensite: 3 }] }, BIBLIOTHEQUE, journal, { seed });
+    assert.equal(dureeTotale(s.blocks), duree * 60, ctx);
+    for (const b of s.blocks) for (const ex of exOf(b)) if (sollicite(ex).has(zone)) assert.ok(!ex.actif && ex.t !== 'force' && ex.materiel !== 'kettlebell', `${ex.n} (${ctx})`);
+    if (objectif !== 'relax' && objectif !== 'post' && objectif !== 'gainage') assert.ok(s.blocks.filter((b) => b.z.includes(zone)).length <= maxSoulager(duree) + (moment === 'soir' ? 2 : 0), ctx);
+  }
+});
+
+test('douleur : à 6/10 ou plus la zone est évitée, ancien format accepté, routine filtrée', async () => {
+  const { normaliserDouleurs, sollicite } = await import('../src/engine/douleur.js');
+  const { ROUTINES } = await import('../src/data/bibliotheque.js');
+  assert.equal(normaliserDouleurs({ douleurs: [{ zone: 'dos', mode: 'soulager', intensite: 6 }] })[0].mode, 'eviter');
+  assert.equal(normaliserDouleurs({ douleurs: [{ zone: 'dos', mode: 'soulager', intensite: 5 }] })[0].mode, 'soulager');
+  assert.equal(normaliserDouleurs({ douleur: { zone: 'cou' } })[0].mode, 'soulager');
+  for (const zone of ZONES_MAL) {
+    const s = generer({ objectif: 'reveil', moment: 'matin', duree: 6, routine: ROUTINES[0].exercices, douleurs: [{ zone, mode: 'eviter' }] }, BIBLIOTHEQUE, [], { seed: 1 });
+    assert.equal(dureeTotale(s.blocks), 360);
+    for (const b of s.blocks) assert.ok(!sollicite(byId.get(b.exId)).has(zone), `${zone} ${b.nom}`);
+  }
+});
+
+test('suivi de la douleur : texte libre, note après séance, « c\'est passé »', async () => {
+  const { lireRessenti, douleursASuivre } = await import('../src/engine/douleur.js');
+  assert.deepEqual(lireRessenti('douleur au mollet et à la fesse gauches').map((d) => d.zone + d.cote).sort(), ['hanchesG', 'jambesG']);
+  assert.deepEqual(lireRessenti('plus de douleur au dos'), []);
+  const j = [
+    { id: 'a', date: '2026-12-10', douleurs: [{ zone: 'dos', cote: null, avant: 2, apres: 4 }] },
+    { id: 'b', date: '2026-12-01', ressenti: 'raideur cheville droite' },
+    { id: 'c', date: '2026-10-01', ressenti: 'douleur au cou' },
+  ];
+  const s = douleursASuivre(j, '2026-12-12', ressentiDe);
+  assert.deepEqual(s.liste.map((d) => d.zone), ['dos', 'jambes']);
+  assert.ok(s.liste[0].aggravee && s.liste[0].mode === 'eviter');
+  assert.equal(douleursASuivre(j, '2026-12-12', ressentiDe, s.ids).liste.length, 0);
+  const regle = [{ id: 'd', date: '2026-12-11', douleurs: [{ zone: 'dos', cote: null, avant: 1, apres: 0 }] }, ...j];
+  assert.ok(!douleursASuivre(regle, '2026-12-12', ressentiDe).liste.some((d) => d.zone === 'dos'));
+});
+
+test('côté de hanche : suit le dernier test', () => {
+  assert.deepEqual(coteHanches({ 'hanche-9090': { D: 4, G: 2 }, 'hanche-9090-inv': { D: 3, G: 3 } }), { passif: 'G', actif: null });
+  const s = generer({ objectif: 'mob', moment: 'matin', duree: 12, hanches: { passif: 'G', actif: null } }, BIBLIOTHEQUE, [], { seed: 4 });
+  const p = s.blocks.find((b) => b.kind === 'protocole');
+  assert.ok(p.steps[3].sec > p.steps[0].sec);
+});
+
+test('fiches complètes : étapes, sensation, erreur, version facile, sans dosage caché', async () => {
+  const { POSITIONS } = await import('../src/data/fiches.js');
+  const { SCHEMAS } = await import('../src/data/schemas.js');
+  for (const e of BIBLIOTHEQUE) {
+    assert.ok(POSITIONS[e.pos], e.id);
+    assert.ok(e.etapes?.length >= 3 && e.sentir && e.erreur && e.facile, e.id);
+    if (!e.id.startsWith('respiration')) assert.ok(!/\d+ ?(×|s\b|min|fois|répét|kg)/.test(e.c), `${e.id} : ${e.c}`);
+    if (e.cotes) assert.ok(!/change de (jambe|côté|bras)/i.test(e.c), `${e.id} : le minuteur gère déjà les côtés`);
+  }
+  for (const id of Object.keys(SCHEMAS)) assert.ok(byId.get(id), id);
+  assert.ok(BIBLIOTHEQUE.filter((e) => !SCHEMAS[e.id]).length <= 10);
+});
+
+test('mobilité : épaules et haut du dos présents, hanches limitées, positions regroupées', () => {
+  let hanches = 0, total = 0, changements = 0;
+  for (let seed = 0; seed < 100; seed++) {
+    const s = generer({ objectif: 'mob', moment: 'matin', duree: 15 }, BIBLIOTHEQUE, [], { seed });
+    for (const z of ['epaules', 'thorax']) assert.ok(s.blocks.some((b) => b.z.includes(z)), `${z} ${seed}`);
+    for (const b of s.blocks) { const t = b.steps.reduce((a, x) => a + x.sec, 0); total += t; if (b.z.includes('hanches')) hanches += t / b.z.length; }
+    const r = generer({ objectif: 'reveil', moment: 'matin', duree: 8 }, BIBLIOTHEQUE, [], { seed });
+    changements += changementsPosition(r.blocks);
+  }
+  assert.ok(hanches / total < 0.52, `hanches ${hanches / total}`);
+  assert.ok(changements / 100 <= 1.5, `réveil ${changements / 100}`);
+});
+
+test('progression : monte après 3 séances, redescend si dur ou après une pause', () => {
+  const j = (dates, id, x = {}) => dates.map((date, i) => ({ id: date + i, date, duree: 12, exercices: [{ id, sec: 45 }], ...x }));
+  const niv = (l, date) => niveaux(l, BIBLIOTHEQUE, date).squat.palier;
+  const trois = j(['2026-12-01', '2026-12-04', '2026-12-08'], 'yogi-squat');
+  assert.equal(niv(trois.slice(0, 2), '2026-12-09'), 0);
+  assert.equal(niv(trois, '2026-12-09'), 1);
+  assert.equal(niv(j(['2026-12-01', '2026-12-04', '2026-12-08'], 'yogi-squat', { effort: 'dur' }), '2026-12-09'), 0);
+  assert.equal(niv([...trois, ...j(['2026-12-10', '2026-12-12'], 'goblet-squat-tenu', { effort: 'dur' })], '2026-12-13'), 0);
+  assert.equal(niv(trois, '2027-02-01'), 0);
+  // un exercice trop avancé n'est jamais proposé
+  for (const objectif of ['mob', 'gainage']) for (let seed = 0; seed < 60; seed++) {
+    const s = generer({ objectif, moment: 'matin', duree: 20, date: '2026-12-09' }, BIBLIOTHEQUE, trois, { seed });
+    const trop = tropAvances(niveaux(trois, BIBLIOTHEQUE, '2026-12-09'));
+    for (const b of s.blocks) assert.ok(!trop.includes(b.exId), b.nom);
+  }
+});
+
+test('gainage : mobiliser, renforcer plusieurs axes, relâcher ; compte comme renforcement', () => {
+  const vus = new Set();
+  for (let seed = 0; seed < 80; seed++) {
+    const s = generer({ objectif: 'gainage', moment: 'matin', duree: 15 }, BIBLIOTHEQUE, [], { seed });
+    assert.equal(s.blocks[0].role, 'debut');
+    assert.equal(s.blocks.at(-1).role, 'fin');
+    const axes = new Set(s.blocks.map((b) => ECHELLES.find((e) => e.gainage && e.paliers.flat().includes(b.exId))?.id).filter(Boolean));
+    assert.ok(axes.size >= 3, [...axes].join());
+    for (const b of s.blocks) { vus.add(b.exId); if (byId.get(b.exId).max) for (const st of b.steps) assert.ok(st.sec <= 50, `${b.nom} ${st.sec}`); }
+    const m = generer({ objectif: 'mob', moment: 'matin', duree: 12 }, BIBLIOTHEQUE, [], { seed });
+    assert.equal(m.blocks.filter((b) => b.role === 'gainage').length, 1);
+  }
+  assert.ok(vus.size >= 20, `${vus.size}`);
+  const s = generer({ objectif: 'mob', moment: 'matin', duree: 15 }, BIBLIOTHEQUE, [], { seed: 1 });
+  assert.equal(seancesForceSemaine([{ id: 'x', date: '2026-12-08', duree: 15, exercices: resumeSeance(s).exercices }], BIBLIOTHEQUE, '2026-12-09'), 1);
 });

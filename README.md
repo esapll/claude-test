@@ -67,10 +67,17 @@ donnees-initiales.json                    données d'origine (20 séances, 2 tes
 assets/                                   polices (Inter, Newsreader), icônes, vidéo muette « écran allumé »
 src/data/
   donnees-initiales.js                    les mêmes données, en module ES
-  bibliotheque.js                         73 exercices enrichis + 24 exercices « Coach »
+  bibliotheque.js                         73 exercices importés, enrichis, + exercices « Coach », réveil, vidéos, Pilates
+  noms.js                                 intitulés en français clair (l'ancien nom reste cherchable)
+  fiches.js                               position, étapes, où sentir, erreur fréquente, version facile, quand arrêter
+  schemas.js                              schémas SVG
+  pilates.js                              gainage profond et résistance, avec leurs fiches
   tests.js                                les 12 tests 1–5 (consignes, repères, schémas SVG)
 src/engine/                               logique pure, testée sous Node
   generator.js                            sélection des exercices et règles de coaching
+  douleur.js                              zones sollicitées, soulager / éviter, suivi d'une séance à l'autre
+  progression.js                          échelles d'exercices et paliers
+  ordre.js                                regroupement par position
   durations.js                            calcul des durées au pas de 5 s, transitions de 10 s
   timeline.js                             déroulé du minuteur, résumé pour le journal
   stats.js                                tableau de bord, série, bilan mensuel, analyse du journal
@@ -89,7 +96,7 @@ tests/engine.test.mjs
 
 | Clé (IndexedDB) | Contenu |
 |---|---|
-| `journal` | `{ id, date: 'AAAA-MM-JJ', objectif: relax\|mob\|post\|course\|velo, duree (min), contenu, ressenti, exercices?: [{ id, sec }], source: import\|app, maj (horodatage) }` |
+| `journal` | `{ id, date: 'AAAA-MM-JJ', objectif: relax\|mob\|post\|course\|velo\|reveil\|gainage, duree (min), contenu, ressenti, exercices?: [{ id, sec, role? }], effort?: facile\|juste\|dur, douleurs?: [{ zone, cote, mode, avant, apres }], source: import\|app, maj (horodatage) }` |
 | `tests` | `{ id, date, notes: { [testId]: { D, G } \| { v } }, zones: { epaules, overhead, thorax, hanches, chaine, chevilles }, global }` |
 | `gowod` | les 2 tests GOWOD (%), conservés tels quels, sans conversion |
 | `exercicesPerso` | exercices ajoutés à la main (mêmes champs que la bibliothèque) |
@@ -104,16 +111,19 @@ Séance générée : `blocks: [{ exId, nom, t, z, steps: [{ side: D|G|null, sec,
 ## Règles de coaching appliquées
 
 - **Durée exacte** : la somme des exercices et des transitions tombe pile sur la durée demandée, au pas de 5 s. Le test couvre tous les objectifs × 5–30 min × matin/soir, plus 1 500 combinaisons aléatoires.
-- **Soir** : uniquement du passif (aucun exercice `actif`, pas de force, pas de charge). Ouverture par une respiration ventrale, clôture jambes au mur, ou jambes surélevées si « sans mur ». *Exception volontaire* : les activations avant course ou vélo restent dynamiques, même le soir.
-- **Matin, mobilité (≥ 10 min)** : protocole 90/90 enchaîné sans transition (passif 45–90 s, PAILs 20 s, RAILs 15 s) tant que la dose de 15 min de rotation externe de la semaine n'est pas atteinte, puis un lift-off à partir de 12 min (D 25 s / G 40 s), tiré parmi 3 variantes.
-- **Asymétrie** : passif hanche D + 15 à 30 s ; actif hanche G + 5 à 15 s. Les côtés notés ≤ 2 au dernier test sont favorisés.
+- **Soir** : uniquement du passif (aucun exercice `actif`, pas de force, pas de charge). Ouverture calme (respiration ou mouvement lent), clôture jambes au mur, ou jambes surélevées si « sans mur ». *Exception volontaire* : les échauffements avant course ou vélo et la séance de gainage restent actifs, même le soir.
+- **Matin, mobilité (≥ 10 min)** : protocole 90/90 enchaîné sans transition (passif 45–90 s, PAILs 20 s, RAILs 15 s) tant que la dose de 15 min de rotation externe de la semaine n'est pas atteinte, puis un décollé de genou à partir de 15 min, tiré parmi 3 variantes. Un exercice d'épaules et un du haut du dos sont garantis.
+- **Asymétrie** : le côté de hanche le plus faible au dernier test reçoit plus de temps (étirement + 15 à 30 s, contrôle + 5 à 15 s). Sans test : étirement à droite, contrôle à gauche.
 - **Dose** : les minutes de rotation externe de la semaine sont calculées depuis le journal, avec un bonus tant que les 10 min ne sont pas atteintes.
-- **Force en fin d'amplitude** : 2 exercices tirés parmi 7 à la kettlebell (goblet squat tenu, cossack lesté, pigeon chargé, papillon chargé…), 2 fois par semaine le matin. Au poids du corps (6 variantes) après une séance de jambes lourde (case à cocher, ou détection dans le WOD).
+- **Renforcement** : 1 exercice (2 à partir de 18 min), 2 fois par semaine le matin, au palier atteint. Sans charge après une séance de jambes lourde.
+- **Gainage** : un exercice de gainage profond dans chaque mobilité du matin (≥ 12 min). L'objectif « Gainage et force » enchaîne mobilisation, 2 à 4 axes (ventre, planche, côtés, dos, pompes), hanches et résistance, puis relâchement. Efforts de 45 s environ, 50 s au plus.
+- **Progression** : palier suivant après 3 séances réussies (une séance « facile » compte double), retour en arrière après deux séances « dures » de suite ou 4 semaines sans pratique. Un exercice trop avancé n'est pas proposé.
+- **Positions** : les exercices qui se font dans la même position se suivent ; le réveil et l'échauffement vont du sol à la position debout.
 - **Variété** : un exercice est pénalisé s'il figure dans les 5 dernières séances lancées (surtout la dernière) ou dans le journal des 14 derniers jours, et les variantes d'une même famille (90/90, pigeon, grenouille) ne se cumulent pas. Le bouton « Autre » écarte la proposition affichée.
 - **Activation matinale (Réveil)** : uniquement des mouvements dynamiques doux tagués « réveil » (24 exercices), sans tenue longue, sans rouleau ni charge, du plus doux au plus actif.
 - **Routines fixes** : « Réveil 6 min » enchaîne les 5 exercices de la vidéo jeremyfunctionalfit dans l'ordre ; seules les durées s'ajustent à la durée choisie.
-- **Rouleau** 30–45 s par zone. **Activation** : dynamique seulement, tenues < 60 s.
-- **Zone douloureuse** : rien d'actif sur la zone, durées plafonnées, message d'alerte.
+- **Rouleau** 30–45 s par zone. **Échauffement** : dynamique seulement.
+- **Douleur** : par zone, *éviter* (aucun exercice qui la sollicite, même indirectement ; imposé à partir de 6/10) ou *soulager* (mouvements doux, sans charge, dose limitée). La douleur est renotée après la séance et rappelée à la suivante.
 - **Sport du jour** : cibles fines (mollets, ischios, fléchisseurs, quadriceps, haut du dos, poignets, chevilles…). Le WOD CrossFit est analysé par mots-clés.
 
 ## Limites connues

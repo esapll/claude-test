@@ -4,7 +4,7 @@ import { ZONES_TEST } from '../data/tests.js';
 import { courbes } from './charts.js';
 import { labelDateCourt } from '../engine/dates.js';
 
-const ZG = { epaules: 'Épaules', overhead: 'Overhead', thorax: 'Thorax', hanches: 'Hanches', chaine: 'Chaîne', chevilles: 'Chevilles' };
+const ZG = { epaules: 'Épaules', overhead: 'Bras levés', thorax: 'Thorax', hanches: 'Hanches', chaine: 'Arr. jambes', chevilles: 'Chevilles' };
 
 function table(cols, rows) {
   return h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
